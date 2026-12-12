@@ -11,6 +11,21 @@ from pathlib import Path
 
 SOURCE = Path(__file__).resolve().parent / 'skills'
 MARK = '.soskills.json'
+AGENTS = {
+    'shared': ('Shared', '.agents/skills'),
+    'codex': ('Codex', '.agents/skills'),
+    'opencode': ('OpenCode', '.config/opencode/skills'),
+    'claude': ('Claude Code', '.claude/skills'),
+    'copilot': ('GitHub Copilot', '.copilot/skills'),
+    'gemini': ('Gemini CLI', '.gemini/skills'),
+    'cursor': ('Cursor', '.cursor/skills'),
+    'kiro': ('Kiro', '.kiro/skills'),
+    'amp': ('Amp', '.config/agents/skills'),
+}
+
+
+def roots(agents):
+    return list(dict.fromkeys(Path.home()/AGENTS[a][1] for a in agents or ['shared']))
 
 
 def available():
@@ -94,14 +109,41 @@ def manage(action, name, root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['install','update','uninstall','list'])
+    parser.add_argument('action', nargs='?', default='list',
+                        choices=['install','update','uninstall','list','agents','doctor'])
+    parser.add_argument('--agent', action='append', choices=AGENTS,
+                        help='Repeat to manage several locations. Default: shared')
+    parser.add_argument('--dry-run', action='store_true', help='Show existing state without writing')
     parser.add_argument('skills', nargs='*')
-    args = parser.parse_args()
-    names = args.skills or (available() if args.action == 'list' else [])
+    args = parser.parse_intermixed_args()
+    if args.action == 'agents':
+        for key,(title,path) in AGENTS.items():
+            print(f'{key:10} {title:18} ~/{path}')
+        return
+    names = list(dict.fromkeys(args.skills or (available() if args.action in ('list','doctor') else [])))
     if not names:
         parser.error('Specify a skill ID. Use list for available skills.')
+    locations = roots(args.agent or (list(AGENTS) if args.action == 'doctor' else None))
     for name in names:
-        print(name, manage(args.action, name, Path.home()/'.agents'/'skills'))
+        found = []
+        for root in locations:
+            action = 'list' if args.dry_run or args.action == 'doctor' else args.action
+            result = manage(action, name, root)
+            if result != 'absent':
+                found.append(root)
+            if args.action == 'doctor' and result == 'absent':
+                continue
+            if result == 'installed' and action == 'list' and name in available():
+                if fingerprint(root/name) != fingerprint(SOURCE/name):
+                    result += ' (update available)'
+            print(f'{root/name}  {result}')
+        if args.action == 'doctor':
+            if not found:
+                print(f'{name}: absent. Recommended: python3 soskills.py install {name}')
+            elif len(found)>1:
+                print(f'{name}: multiple copies. Check agent discovery order.')
+    if args.dry_run:
+        print('Preview only. No changes written.')
 
 
 if __name__ == '__main__':

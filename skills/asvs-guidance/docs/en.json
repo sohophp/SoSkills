@@ -6,5 +6,9 @@
   "prompt": "Plan logout for a PHP 7.2 admin panel. Use L2 chapter 7. Separate shared service responsibilities from site configuration and list evidence to collect.",
   "output": "Expect a table of versioned IDs, plain-language requirements, design choices and evidence to collect. The example below prints the original English wording for section 7.4. Use --level 3 to include L3.",
   "example": "python3 \"$skill/scripts/asvs.py\" list --level 2 --section 7.4",
-  "notes": "If a search is empty, remove --term or broaden the scope. A missing result is not an exemption. For an evidence register, install ASVS Compliance separately."
+  "notes": "If a search is empty, remove --term or broaden the scope. A missing result is not an exemption. For an evidence register, install ASVS Compliance separately.",
+  "defaults": "Invoke by name alone. Start with the current feature or a generic L2 web app. Get up to five starting points, applicability notes, design choices and evidence requests. No edits by default.",
+  "starter": "Works independently. Running the script without arguments also returns the starter list. Keep the IDs and expected results for acceptance. Recommendations do not establish a pass.",
+  "extra": "Combine nine profiles. Suggestions alternate between profiles and remove duplicate IDs. Choose web, login, session, api, upload, form, privacy, oauth or admin. Use full versioned IDs for precise lookup.",
+  "commands": "python3 \"$skill/scripts/asvs.py\"\npython3 \"$skill/scripts/asvs.py\" profiles\npython3 \"$skill/scripts/asvs.py\" recommend --profile login --profile admin --limit 6\npython3 \"$skill/scripts/asvs.py\" list --section v5.0.0-7.4.1 --json"
 }

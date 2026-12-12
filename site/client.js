@@ -1,4 +1,35 @@
 const zh = document.documentElement.lang === 'zh-CN';
+const picker = document.querySelector('#agent');
+const snippets = Array.from(document.querySelectorAll('.snippet'), box => {
+  const code = box.querySelector('code');
+  return {code, source: code.textContent, type: box.querySelector('small').textContent};
+});
+function renderAgent() {
+  const id = picker.value;
+  const folder = picker.selectedOptions[0].dataset.folder;
+  document.querySelector('#where').textContent = '~/' + folder;
+  for (const {code, source, type} of snippets) {
+    if (type === 'paths') continue;
+    let text = source.replaceAll('.agents/skills', folder);
+    if (id !== 'shared') {
+      text = text.replace(/python3 soskills\.py (install|list|update|uninstall)\b/g, '$& --agent ' + id);
+    }
+    if (type === 'prompt' && !['shared','codex'].includes(id)) {
+      text = text.replace(/^\$([a-z0-9-]+)/, (_, name) =>
+        id === 'claude' ? '/' + name : zh ? '请使用 '+name+' 技能。' : 'Use the '+name+' skill.');
+    }
+    code.textContent = text;
+  }
+  try { localStorage.setItem('soskills-agent', id); } catch {}
+}
+if (picker) {
+  try {
+    const saved = localStorage.getItem('soskills-agent');
+    if (Array.from(picker.options).some(opt => opt.value === saved)) picker.value = saved;
+  } catch {}
+  picker.addEventListener('change', renderAgent);
+  renderAgent();
+}
 for (const btn of document.querySelectorAll('.snippet button')) {
   const label = btn.textContent;
   let timer;

@@ -2,7 +2,7 @@
 
 [English](README.md) · [中文文档](https://soskills.sohophp.app/zh/)
 
-为 Codex 与 OpenCode 提供独立技能。每项技能自带说明、脚本、离线数据和双语文档。无需修改各项目的 AGENTS.md。
+为 Codex、OpenCode、Claude Code、GitHub Copilot、Gemini CLI、Cursor、Kiro 与 Amp 提供独立技能。每项技能自带说明、脚本、离线数据和双语文档。无需修改各项目的 AGENTS.md。
 
 | 技能 | 用途 |
 | --- | --- |
@@ -31,3 +31,14 @@ python3 soskills.py uninstall asvs-compliance
 升级和卸载会打印备份目录。卸载保留历史报告。手动安装时可复制单个技能文件夹，卸载时将其移出技能目录。
 
 参考[维护指南](CONTRIBUTING.md)新增技能、构建文档和部署站点。ASVS 数据来源和 CC BY-SA 4.0 授权见每项技能的 scripts/NOTICE.md。
+
+### 按 Agent 安装
+
+共享目录为默认值。已可识别时无须重复安装。Claude Code 用户可用以下示例。更新、卸载时沿用同一 --agent。doctor 只检查本地文件，不代表客户端实际加载成功。
+
+```sh
+python3 soskills.py agents
+python3 soskills.py doctor
+python3 soskills.py install --agent claude asvs-guidance --dry-run
+python3 soskills.py install --agent claude asvs-guidance
+```

@@ -1,5 +1,5 @@
 """Offline OWASP ASVS 5.0.0 catalogue and evidence register. Python 3.9+."""
-import argparse, csv, datetime, json, sys
+import argparse, csv, datetime, json, sys, re
 from pathlib import Path
 from collections import Counter
 from hashlib import sha256
@@ -37,84 +37,145 @@ def validate(obj):
         check(isinstance(r,dict),'记录格式错误')
         i,s=r['id'],r['status']
         check(s in LABEL and all(isinstance(r[k],str) for k in ('reason','evidence','reviewer','date')),i+' 字段格式错误')
+        if r['date']:
+            check(re.fullmatch(r'\d{4}-\d{2}-\d{2}',r['date']) and
+                  datetime.date.fromisoformat(r['date'])<=datetime.date.today(),i+' 日期格式错误或在未来')
         if s=='pending':
             continue
         check(nonempty(r['reason']) and nonempty(r['evidence']),i+' 缺少依据或证据定位')
         if s in ('passed','na'):
-            check(obj['revision'].strip().casefold() not in ('未指定','unknown','tbd','n/a','-'),i+' 需要明确版本')
+            check(obj['revision'].strip().casefold() not in ('未指定','unknown','unspecified','tbd','n/a','-'),i+' 需要明确版本')
             check(nonempty(r['reviewer']) and nonempty(r['date']),i+' 需要人工复核人及日期')
-        if r['date']:
-            check(datetime.date.fromisoformat(r['date'])<=datetime.date.today(),i+' 日期在未来')
     return rows
 def clean(s):
     return escape(' '.join(s.split())).replace('|','&#124;').replace('`','&#96;')
 def cell(s):
     return "'"+s if s.lstrip().startswith(('=','+','-','@')) or s.startswith(('\t','\r','\n')) else s
-def report(obj,folder):
+def summary(obj):
     rows=validate(obj)
+    counts=Counter(r['status'] for r in rows)
+    return dict(project=obj['project'],revision=obj['revision'],standard=obj['standard'],
+                level=obj['level'],chapters=obj['chapters'],total=len(rows),
+                counts={s:counts[s] for s in LABEL},
+                open=counts['failed']+counts['partial']+counts['pending'])
+
+
+def compare(old,new):
+    previous={r['id']:r for r in validate(old)}
+    current=validate(new)
+    check(old['project']==new['project'] and old['level']==new['level'] and
+          sorted(old['chapters'])==sorted(new['chapters']), 'Project or scope mismatch / 项目或范围不同')
+    return dict(before=summary(old), after=summary(new),
+                changes=[dict(id=r['id'],before=previous[r['id']]['status'],after=r['status'],
+                              fields=[k for k in ('status','evidence','reason','reviewer','date')
+                                      if previous[r['id']][k]!=r[k]])
+                         for r in current if r!=previous[r['id']]])
+
+
+def load_ledger(path):
+    doc=json.loads(path.read_text(encoding='utf-8-sig'))
+    validate(doc)
+    return doc
+
+
+def report(obj,folder,lang='zh'):
+    rows=validate(obj)
+    en=lang=='en'
+    labels=dict(pending='Pending',partial='Partial',failed='Failed',passed='Passed',na='Not applicable') if en else LABEL
+    names=['Encoding','Validation','Frontend','API','Files','Authentication','Sessions','Authorization',
+           'Tokens','OAuth and OIDC','Cryptography','Communication','Configuration','Data protection',
+           'Architecture','Logging and errors','WebRTC'] if en else NAMES
     counts=Counter(r['status'] for r in rows)
     scope='限定章节 '+','.join('V'+str(x) for x in obj['chapters']) if obj['chapters'] else '全部章节'
     state='有未通过项' if counts['failed'] else '验收未完成' if counts['pending']+counts['partial'] else '全部标为不适用' if counts['na']==len(rows) else '范围内记录已通过复核'
+    if en:
+        scope='Selected chapters '+','.join('V'+str(x) for x in obj['chapters']) if obj['chapters'] else 'All chapters'
+        state={'有未通过项':'Failed items','验收未完成':'Review incomplete','全部标为不适用':'All marked N/A',
+               '范围内记录已通过复核':'Reviewed records in scope'}[state]
+    headers=['ID','Status','Reason','Evidence','Reviewer','Date','Level'] if en else ['编号','结果','依据','证据','复核人','日期','等级']
     lines=['# '+clean(obj['project'])+' · ASVS 5.0.0 L'+str(obj['level']),'',
-           '版本 '+clean(obj['revision'])+' · '+scope+' · '+state,'',
-           '仅汇总所提交的证据记录，未独立核验证据真实性，不能作为认证。','',
-           '| 章节 | 总数 | '+' | '.join(LABEL.values())+' |','|---|---:|---:|---:|---:|---:|---:|']
-    for n,name in enumerate(NAMES,1):
+           ('Release ' if en else '版本 ')+clean(obj['revision'])+' · '+scope+' · '+state,'',
+           'Evidence supplied by reviewers. No independent certification.' if en else '仅汇总所提交的证据记录，未独立核验证据真实性，不能作为认证。','',
+           ('| Chapter | Total | ' if en else '| 章节 | 总数 | ')+' | '.join(labels.values())+' |','|---|---:|---:|---:|---:|---:|---:|']
+    for n,name in enumerate(names,1):
         c=Counter(r['status'] for r in rows if r['id'].startswith(str(n)+'.'))
         if c:
             lines.append('| V%d %s | %s |'%(n,name,' | '.join(map(str,[sum(c.values())]+[c[k] for k in LABEL]))))
-    lines+=['| 合计 | '+' | '.join(map(str,[len(rows)]+[counts[k] for k in LABEL]))+' |','','## 逐项记录','',
-            '| 编号 | 结果 | 依据 | 证据 | 复核人 | 日期 |','|---|---|---|---|---|---|']
+    lines+=[('| Total | ' if en else '| 合计 | ')+' | '.join(map(str,[len(rows)]+[counts[k] for k in LABEL]))+' |','',
+            '## Records' if en else '## 逐项记录','','| '+' | '.join(headers[:6])+' |','|---|---|---|---|---|---|']
     output=[]
     for r in rows:
         i=r['id']
-        a=['v5.0.0-'+i,LABEL[r['status']],r['reason'],r['evidence'],r['reviewer'],r['date']]
+        a=['v5.0.0-'+i,labels[r['status']],r['reason'],r['evidence'],r['reviewer'],r['date']]
         lines.append('| '+' | '.join(map(clean,a))+' |')
         output.append(a+[str(INDEX[i][0]),INDEX[i][1]])
     raw=json.dumps(obj,ensure_ascii=False,indent=2).encode()
-    lines+=['','记录快照 SHA-256 '+sha256(raw).hexdigest(),'','[OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/tree/v5.0.0) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)']
+    lines+=['',('Snapshot SHA-256 ' if en else '记录快照 SHA-256 ')+sha256(raw).hexdigest(),'','[OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/tree/v5.0.0) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)']
     folder.mkdir(parents=True,exist_ok=False)
-    gaps = ['# 补证与复验清单', '', clean(obj['project'])+' · '+clean(obj['revision'])+' · '+scope, '']
-    for row in rows:
+    gaps = ['# Follow-up' if en else '# 补证与复验清单', '', clean(obj['project'])+' · '+clean(obj['revision'])+' · '+scope, '']
+    for row in sorted(rows,key=lambda r:('failed','partial','pending','passed','na').index(r['status'])):
         if row['status'] in ('pending','partial','failed'):
-            gaps.append('- [ ] v5.0.0-'+row['id']+' · '+LABEL[row['status']]+' · '+(clean(row['reason']) or '需提供本版本对应的验证记录'))
+            gaps.append('- [ ] v5.0.0-'+row['id']+' · '+labels[row['status']]+' · '+(clean(row['reason']) or ('Supply release-specific evidence' if en else '需提供本版本对应的验证记录')))
     if len(gaps)==4:
-        gaps.append('没有开放的补证条目。请核实复核范围。')
+        gaps.append('No open items. Confirm scope.' if en else '没有开放的补证条目。请核实复核范围。')
+    (folder/'summary.json').write_text(json.dumps(summary(obj),ensure_ascii=False,indent=2),encoding='utf8')
     (folder/'follow-up.md').write_text(chr(10).join(gaps)+chr(10), encoding='utf8')
     (folder/'snapshot.json').write_bytes(raw)
     (folder/'report.md').write_text('\n'.join(lines)+'\n',encoding='utf8')
     with (folder/'matrix.csv').open('w',encoding='utf-8-sig',newline='') as f:
         w=csv.writer(f)
-        w.writerow(['编号','结果','依据','证据','复核人','日期','等级','OWASP ASVS 5.0.0 原文 (CC BY-SA 4.0)'])
+        w.writerow(headers+['OWASP ASVS 5.0.0 (CC BY-SA 4.0)'])
         w.writerows([cell(x) for x in a] for a in output)
     (folder/'NOTICE.md').write_bytes((ROOT/'NOTICE.md').read_bytes())
     return state
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    sub=p.add_subparsers(dest='cmd',required=True)
-    for mode in ('list','init'):
+    sub=p.add_subparsers(dest='cmd')
+    for mode in ('list','init','start'):
         b=sub.add_parser(mode)
         b.add_argument('--level',type=int,default=2)
         b.add_argument('--chapters',type=int,nargs='+',default=[])
-        if mode=='init':
-            b.add_argument('file',type=Path)
-            b.add_argument('--project',required=True)
-            b.add_argument('--revision',required=True)
+        if mode in ('init','start'):
+            if mode=='init':
+                b.add_argument('file',type=Path)
+            else:
+                b.add_argument('--out',type=Path)
+            b.add_argument('--project',required=mode=='init',default=Path.cwd().name or 'Project')
+            b.add_argument('--revision',required=mode=='init',default='unspecified')
+    sub.add_parser('summary').add_argument('file',type=Path)
+    diff=sub.add_parser('compare')
+    diff.add_argument('before',type=Path)
+    diff.add_argument('after',type=Path)
     b=sub.add_parser('report')
     b.add_argument('file',type=Path)
     b.add_argument('folder',type=Path)
+    b.add_argument('--lang',choices=['zh','en'],default='zh')
     args=p.parse_args()
-    if args.cmd=='list':
+    if not args.cmd:
+        print('Recommended / 推荐: L2 · 253 items · pending / 待验收\n'
+              'start --project Store --revision 1.4 [--chapters 7]\n'
+              'summary ledger.json\nreport ledger.json result --lang en\n'
+              'compare previous.json ledger.json')
+    elif args.cmd=='list':
         for i in select(args.level,args.chapters):
             print('v5.0.0-'+i,'L'+str(INDEX[i][0]),INDEX[i][1])
-    elif args.cmd=='init':
+    elif args.cmd in ('init','start'):
         doc=init(args.project,args.revision,args.level,args.chapters)
         validate(doc)
+        if args.cmd=='start':
+            folder=args.out or Path.home()/'asvs-reports'/datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f')
+            folder.mkdir(mode=0o700,parents=True,exist_ok=False)
+            args.file=folder/'ledger.json'
+            print(args.file.resolve())
         with args.file.open('x',encoding='utf8') as f:
             json.dump(doc,f,indent=2,ensure_ascii=False)
         print(len(doc['records']),'项')
+    elif args.cmd=='summary':
+        print(json.dumps(summary(load_ledger(args.file)),ensure_ascii=False,indent=2))
+    elif args.cmd=='compare':
+        print(json.dumps(compare(load_ledger(args.before),load_ledger(args.after)),ensure_ascii=False,indent=2))
     else:
-        print(report(json.loads(args.file.read_text(encoding='utf-8-sig')),args.folder))
+        print(report(load_ledger(args.file),args.folder,args.lang))
 if __name__=='__main__':
     try:
         main()

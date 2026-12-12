@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md) · [Documentation](https://soskills.sohophp.app/)
 
-Independent skills for Codex and OpenCode. Each folder in `skills/` contains its own instructions, data, scripts, reference material and bilingual guides. No runtime package downloads.
+Independent skills for Codex, OpenCode, Claude Code, GitHub Copilot, Gemini CLI, Cursor, Kiro and Amp. Each folder in `skills/` contains its own instructions, data, scripts, reference material and bilingual guides. No runtime package downloads.
 
 | Skill | Purpose |
 | --- | --- |
@@ -33,3 +33,14 @@ Updates and removal retain previous copies at the printed backup paths. Uninstal
 ## Contribute and publish
 
 Read [the maintainer guide](CONTRIBUTING.md) to add a skill, test changes and deploy the static site to Cloudflare Workers. Each ASVS directory includes attribution and CC BY-SA 4.0 terms in `scripts/NOTICE.md`. This is an independent project.
+
+### Choose your agent
+
+Use the shared location unless a dedicated path is needed. Example for Claude Code below. Keep the same --agent for updates and removal. Doctor checks local files, not live client discovery.
+
+```sh
+python3 soskills.py agents
+python3 soskills.py doctor
+python3 soskills.py install --agent claude asvs-guidance --dry-run
+python3 soskills.py install --agent claude asvs-guidance
+```

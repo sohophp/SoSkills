@@ -2,13 +2,23 @@
 
 Organize review evidence by release and export an ASVS matrix, open items and a reproducible snapshot.
 
-[SoSkills](https://soskills.sohophp.app/skills/asvs-compliance/) · v1.0.0
+[SoSkills](https://soskills.sohophp.app/skills/asvs-compliance/) · v1.1.0
 
 ## Scope
 
 Start with existing reports, approvals and design decisions for a specific release. L1 covers 70 items, L2 covers 253 and L3 covers 345. A chapter selection always stays a partial assessment.
 
 The tool checks record completeness. It cannot authenticate evidence, inspect a live system or certify a release. Keep private reports outside the source tree. No automated pass decisions.
+
+## Recommended defaults
+
+Invoke by name alone for a read-only L2 overview and evidence requests. On explicit creation, all 253 items start pending. Use a separate project for each site and environment.
+
+```text
+$asvs-compliance
+```
+
+Works independently. Provide the site and environment, release, and existing reports or approvals. An unspecified release cannot receive passed or not-applicable decisions.
 
 ## Install
 
@@ -21,15 +31,33 @@ python3 soskills.py install asvs-compliance
 python3 soskills.py list
 ```
 
-Look for “installed”. A new Codex or OpenCode session in the same environment can discover the skill. For a manual install, copy just this skill folder with all its contents to the path below.
+Look for “installed”, then open a session in the same environment. For a manual install, copy this entire folder into the location below. Use doctor before adding another copy.
 
 ```text
 ~/.agents/skills/asvs-compliance/
 ```
 
+## Agent compatibility
+
+Shared is the default for Codex and OpenCode. Add --agent ID to every lifecycle command for a dedicated location. Repeat the flag for distinct locations. Shared and codex use one copy. Removing a shared copy affects every client that reads it.
+
+```text
+shared     Shared           ~/.agents/skills
+codex      Codex            ~/.agents/skills
+opencode   OpenCode         ~/.config/opencode/skills
+claude     Claude Code      ~/.claude/skills
+copilot    GitHub Copilot   ~/.copilot/skills
+gemini     Gemini CLI       ~/.gemini/skills
+cursor     Cursor           ~/.cursor/skills
+kiro       Kiro             ~/.kiro/skills
+amp        Amp              ~/.config/agents/skills
+```
+
+These are local discovery paths. Support depends on client version, trust and script permissions. WSL and Windows have separate homes. A hosted agent may need its own import. If Python cannot run, use the bundled catalog for a text-only answer.
+
 ## Use the skill
 
-In Codex, paste the prompt below. In OpenCode, request the skill by name and provide the same task. Replace the example with your own scope.
+Use $name in Codex or /name in Claude Code. Elsewhere ask the agent to use the skill by name. Adjust the example to your task.
 
 ```text
 $asvs-compliance Use the attached approval and test reports for Store 1.4. Prepare an L2 chapter 7 register. Mark missing evidence pending. Export the matrix and follow-up list.
@@ -41,10 +69,22 @@ Run the example in a fresh directory. Edit ledger.json between init and report. 
 skill="$HOME/.agents/skills/asvs-compliance"
 python3 "$skill/scripts/asvs.py" init ledger.json --project Store --revision 1.4 --level 2 --chapters 7
 # Edit ledger.json before exporting reviewed results.
-python3 "$skill/scripts/asvs.py" report ledger.json result-1
+python3 "$skill/scripts/asvs.py" report ledger.json result-1 --lang en
 ```
 
-Open report.md, matrix.csv, follow-up.md and snapshot.json in result-1. Labels are Chinese and requirements are English. For a new review, choose a fresh output directory. Duplicate or missing IDs are rejected. The SHA-256 digest supports comparison, not proof of authenticity.
+Open report.md, matrix.csv, follow-up.md, summary.json and snapshot.json in result-1. Set --lang en or --lang zh for labels. Requirements retain the original English. Failed items come first. Use a fresh directory for each report.
+
+## More examples
+
+start prints a new path under ~/asvs-reports/ unless --out selects a fresh directory. Compare reviews of the same project, level and chapters to see changed fields. A new release never inherits approvals.
+
+```bash
+skill="$HOME/.agents/skills/asvs-compliance"
+python3 "$skill/scripts/asvs.py" start --project Store --revision 1.4 --chapters 7 --out review-1
+python3 "$skill/scripts/asvs.py" summary review-1/ledger.json
+python3 "$skill/scripts/asvs.py" start --project Store --revision 1.5 --chapters 7 --out review-2
+python3 "$skill/scripts/asvs.py" compare review-1/ledger.json review-2/ledger.json
+```
 
 ## Update
 
@@ -67,6 +107,13 @@ python3 soskills.py list
 The status becomes “absent”. Uninstall moves the managed copy to the backup path printed in the terminal. Reports and other skills stay in place. For a manual install, move the folder out of ~/.agents/skills yourself.
 
 ## Troubleshooting
+
+```bash
+cd ~/SoSkills
+python3 soskills.py agents
+python3 soskills.py doctor asvs-compliance
+python3 soskills.py install asvs-compliance --dry-run
+```
 
 “external” or “modified” protects a manual install or local edits. Back up the entire directory outside ~/.agents/skills before reinstalling. If discovery fails, verify the active user and WSL distribution. For team defaults edit the source profile, then update.
 

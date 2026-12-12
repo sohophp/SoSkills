@@ -99,3 +99,52 @@ class Toolkit(unittest.TestCase):
                 if slug:
                     for part in ('install','use','uninstall','scope','update'):
                         self.assertIn('id="'+part+'"',src)
+
+    def test_agent_lifecycle(self):
+        with patch.object(Path,'home',return_value=self.root):
+            self.assertEqual(len(soskills.roots(['shared','codex'])),1)
+            for key,(_,folder) in soskills.AGENTS.items():
+                root=soskills.roots([key])[0]
+                self.assertEqual(root,self.root/folder)
+                for skill in [self.g,self.c]:
+                    soskills.manage('install',skill,root)
+                    self.assertTrue((root/skill/'SKILL.md').is_file())
+                    self.assertEqual(soskills.manage('update',skill,root),'up to date')
+                    soskills.manage('uninstall',skill,root)
+                    self.assertFalse((root/skill).exists())
+
+    def test_recommendations(self):
+        g=load('guide',soskills.SOURCE/self.g/'scripts/asvs.py')
+        self.assertEqual(len(g.recommend(['web'])),5)
+        for name in g.PROFILES:
+            for level in (1,2,3):
+                rows=g.recommend([name],level)
+                self.assertTrue(rows)
+                self.assertTrue(all(l<=level for _,l,_ in rows))
+        combined=g.recommend(['login','admin','login'],2,8)
+        self.assertEqual(len(set(i for i,_,_ in combined)),8)
+
+    def test_diff_evidence_only(self):
+        new=self.a.init('Demo','1.3',2,[7])
+        new['records'][0]['evidence']='QA-2'
+        changes=self.a.compare(self.obj,new)['changes']
+        self.assertEqual(changes[0]['fields'],['evidence'])
+        self.assertNotIn('QA-2',str(changes))
+        for other in [self.a.init('Other','1.2',2,[7]),self.a.init('Demo','1.2',1,[7]),self.a.init('Demo','1.2',2,[8])]:
+            self.assertRaises(ValueError,self.a.compare,self.obj,other)
+
+    def test_no_implicit_approval(self):
+        doc=self.a.init('Example','unspecified')
+        self.assertEqual(self.a.summary(doc)['open'],253)
+        doc['records'][0].update(status='passed',reason='ok',evidence='test',reviewer='A',date='2025-01-01')
+        self.assertRaises(ValueError,self.a.validate,doc)
+        doc['records'][0].update(status='pending',date='20250101')
+        self.assertRaises(ValueError,self.a.validate,doc)
+
+    def test_en_report(self):
+        self.obj['records'][-1].update(status='failed',reason='QA failure',evidence='case A')
+        result=self.root/'en'
+        self.a.report(self.obj,result,'en')
+        self.assertIn('Selected chapters V7',(result/'report.md').read_text(encoding='utf8'))
+        self.assertIn('Failed',(result/'follow-up.md').read_text(encoding='utf8').splitlines()[4])
+        self.assertEqual(json.loads((result/'summary.json').read_bytes())['counts']['failed'],1)

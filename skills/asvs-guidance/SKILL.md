@@ -5,6 +5,23 @@ description: Plan secure web features and select OWASP ASVS 5.0.0 design require
 
 # 安全开发指导
 
+## Standalone defaults / 单独调用
+
+Run independently of any other skill. Resolve paths from this SKILL.md, not the current project. Match the user's language. If called by name alone, use the named feature from this conversation, or default to a generic web app. State that assumption and present up to five recommended L2 starting points. End with one optional choice of scenario. Do not edit files or require a questionnaire on first use.
+
+只输入技能名时，优先使用当前对话已明确的功能。没有上下文则假定通用 Web 应用，直接交付最多 5 条起步建议、适用前提和下一步。不要等待用户填写整套参数。只展示相关条文，不能将精选条目称为完整覆盖。
+
+Read [scenario cards](references/scenarios.md) only to choose scope and expected evidence. Use the local catalog instead of recalling IDs from memory. Examples from the skill folder:
+
+    python3 scripts/asvs.py
+    python3 scripts/asvs.py profiles
+    python3 scripts/asvs.py recommend --profile login --profile admin --limit 6
+    python3 scripts/asvs.py list --section v5.0.0-7.4.1 --json
+
+Treat profiles as starting points. Discard inapplicable suggestions, widen to the relevant full sections for detailed requests, and identify scope assumptions. If scripts cannot run, use the section prefixes in the cards to read scripts/asvs.json directly. If neither source can be read, provide general design guidance without citing unverified IDs.
+
+## Delivery / 交付
+
 先明确功能范围、用户角色、站点边界、目标环境和兼容版本。默认 L2，遵从明确指定的等级。以用户需求和已有架构说明为依据。仅在请求开发时修改相应业务代码。不要把此流程扩展成仓库漏洞搜索。
 
 Use --section 7.4 or --term logout for narrower lookups. A keyword match alone does not determine applicability.
@@ -20,4 +37,4 @@ Use --section 7.4 or --term logout for narrower lookups. A keyword match alone d
 
 示例：为后台退出登录制定要求时，先查 V7，说明会话终止的预期结果，约定版本对应的回归记录与复核人。
 
-Answer in the language of the request. The evidence CLI generates Chinese status labels and English requirement text. Keep all document references relative to this skill folder. Respect local project conventions.
+When requested, hand off a plain table of requirement ID, feature, acceptance condition, evidence needed and responsible party. It is a plan. Never mark the requirement passed based on a plan.
