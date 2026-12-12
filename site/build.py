@@ -69,7 +69,8 @@ def page(slug,title,summary,body):
     data={'lang': 'zh-CN' if zh else 'en','title':h(title),'desc':h(summary),'body':body,
           'prefix':prefix,'switch':opposite,'link':link,'other':t('中文','English'),'repo':REPO,
           'home':t('Skills','技能库'),'quick':t('Quick start','快速开始'),'url':URL,
-          'en':'/'+slug,'zh':'/zh/'+slug,'made':t('Independent skills for coding agents','为编程助手设计的独立技能')}
+          'en':'/'+slug,'zh':'/zh/'+slug,'made':t('Independent skills for coding agents','为编程助手设计的独立技能'),
+          'maintain':t('Maintainer guide','维护指南')}
     (target/'index.html').write_text(template.format(**data),encoding='utf8')
     pages.append(URL+link)
 

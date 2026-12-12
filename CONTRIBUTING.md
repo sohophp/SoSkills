@@ -14,7 +14,33 @@ python3 -B -m unittest discover -s tests -v
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
-## Workers deployment / 发布文档
+## Publish from Git / 提交后自动发布
+
+The production branch is `master`. Cloudflare Workers Builds runs the commands below from the repository root in order. A failing build or test prevents deployment. The GitHub integration is limited to this repository. Only push reviewed changes to production.
+
+在 Windows 上首次使用 Git Credential Manager 时，在仓库根目录执行 `.\scripts\connect.ps1`。如需同时登录本机 Wrangler，使用 `.\scripts\connect.ps1 -Cloudflare`。脚本只做授权、拉取远端记录及推送预检，不发布。日常 Git 自动部署无需本地 Wrangler。WSL 和 Windows 分别管理本地凭据。
+
+```sh
+python3 -B site/build.py && python3 -B -m unittest discover -s tests -v
+npx wrangler deploy
+```
+
+For routine changes, regenerate the guides, review the diff, stage only intended files, then commit and push. Check the commit in Workers Builds and confirm the live page. No browser file transfer is needed.
+
+日常维护时先重新生成 README，核对修改并按需暂存，再推送。以下示例仅更新技能和文档。请根据实际修改选择路径。
+
+```sh
+git pull --ff-only
+# Edit the skill or documentation here.
+python3 -B site/build.py
+python3 -B -m unittest discover -s tests -v
+git add skills/ site/
+git diff --cached --stat
+git commit -m "Update skill guides"
+git push origin master
+```
+
+## Local preview / 本地预览
 
 Use a Cloudflare account with the active sohophp.app zone. Run from the repository root with Python 3.9+, Node 22+ and Wrangler 4. Only dist is served. Never put API tokens in the repository. The English homepage lives at / and simplified Chinese at /zh/. Cloudflare manages the custom domain through wrangler.jsonc.
 
@@ -25,9 +51,4 @@ python3 -B site/build.py
 npx wrangler@4 login
 npx wrangler@4 whoami
 npx wrangler@4 deploy --dry-run
-npx wrangler@4 deploy
 ```
-
-Alternatively connect the GitHub repository through Workers Builds. Use master, build command `python3 -B site/build.py` and deploy command `npx wrangler@4 deploy`. Verify the root, /zh/, language links and a missing path (404) on https://soskills.sohophp.app after release.
-
-也可通过 Workers Builds 连接 master 分支，构建和部署命令同上。发布后检查首页、语言切换、技能详情及 404 页面。
