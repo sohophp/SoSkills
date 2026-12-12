@@ -1,0 +1,10 @@
+{
+  "name": "ASVS Guidance",
+  "summary": "Turn a feature request into design decisions and acceptance criteria with traceable OWASP references.",
+  "scope": "Use this during design or implementation. Select relevant sections of the 345 bundled ASVS 5.0.0 requirements. Level 2 includes Level 1 and is the default. Narrow by chapter, section or English keyword.",
+  "limits": "It does not verify a deployment or grant compliance. A text match does not establish applicability. No repository scan, network request or code change occurs when you query the catalog.",
+  "prompt": "Plan logout for a PHP 7.2 admin panel. Use L2 chapter 7. Separate shared service responsibilities from site configuration and list evidence to collect.",
+  "output": "Expect a table of versioned IDs, plain-language requirements, design choices and evidence to collect. The example below prints the original English wording for section 7.4. Use --level 3 to include L3.",
+  "example": "python3 \"$skill/scripts/asvs.py\" list --level 2 --section 7.4",
+  "notes": "If a search is empty, remove --term or broaden the scope. A missing result is not an exemption. For an evidence register, install ASVS Compliance separately."
+}

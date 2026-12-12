@@ -1,0 +1,101 @@
+import importlib.util
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import soskills
+
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class Toolkit(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory(dir=Path.cwd())
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)/'skills'
+        self.g = 'asvs-guidance'
+        self.c = 'asvs-compliance'
+        self.a = load('register', soskills.SOURCE/self.c/'scripts/asvs.py')
+        self.obj = self.a.init('Demo','1.2',2,[7])
+
+    def test_isolation(self):
+        for key in [self.g,self.c]:
+            self.assertEqual(soskills.manage('install',key,self.root),'installed')
+            self.assertEqual(soskills.manage('install',key,self.root),'up to date')
+        soskills.manage('uninstall',self.g,self.root)
+        self.assertEqual(soskills.state(self.root/self.g),'absent')
+        self.assertEqual(soskills.state(self.root/self.c),'installed')
+        self.assertEqual(len(load('single', self.root/self.c/'scripts/asvs.py').DATA),345)
+
+    def test_update(self):
+        import shutil
+        source=self.root.parent/'source'
+        shutil.copytree(soskills.SOURCE/self.g,source/self.g)
+        with patch.object(soskills,'SOURCE',source):
+            soskills.manage('install',self.g,self.root)
+            (source/self.g/'references/profile.md').write_text('v2')
+            self.assertIn('backup',soskills.manage('update',self.g,self.root))
+            self.assertEqual((self.root/self.g/'references/profile.md').read_text(),'v2')
+
+    def test_local_changes(self):
+        soskills.manage('install',self.c,self.root)
+        (self.root/self.c/'SKILL.md').write_text('custom')
+        for action in ['uninstall','install','update']:
+            self.assertRaises(ValueError,soskills.manage,action,self.c,self.root)
+
+    def test_external(self):
+        (self.root/self.g).mkdir(parents=True)
+        for key in [self.g,'../notes']:
+            self.assertRaises(ValueError,soskills.manage,'install',key,self.root)
+
+    def test_catalogue(self):
+        g=load('guide',soskills.SOURCE/self.g/'scripts/asvs.py')
+        self.assertEqual(self.a.DATA,g.DATA)
+        for n,count in enumerate([70,253,345],1):
+            self.assertEqual(len(self.a.select(n,[])),count)
+            self.assertEqual(len(list(g.requirements(n))),count)
+        self.assertEqual(next(g.requirements(section='7.4.1'))[0],'7.4.1')
+        self.assertFalse(list(g.requirements(1,section='77')))
+
+    def test_reject_incomplete(self):
+        r=self.obj['records'][0]
+        for s in ['passed','na','partial','failed','invalid']:
+            r['status']=s
+            self.assertRaises(ValueError,self.a.validate,self.obj)
+        r.update(status='passed',reason='ok',evidence='report 1')
+        self.assertRaises(ValueError,self.a.validate,self.obj)
+        r.update(reviewer='Demo',date='2025-01-03')
+        self.a.validate(self.obj)
+        self.obj['revision']='未指定'
+        self.assertRaises(ValueError,self.a.validate,self.obj)
+
+    def test_duplicate(self):
+        self.obj['records'][0]=self.obj['records'][1]
+        self.assertRaises(ValueError,self.a.validate,self.obj)
+
+    def test_export(self):
+        out=self.root/'report'
+        self.obj['records'][0].update(status='failed',reason='=test',evidence='report 5')
+        self.assertEqual(self.a.report(self.obj,out),'有未通过项')
+        self.assertEqual(json.loads((out/'snapshot.json').read_bytes()),self.obj)
+        self.assertIn("'=test",(out/'matrix.csv').read_text(encoding='utf-8-sig'))
+        self.assertIn('限定章节 V7',(out/'report.md').read_text(encoding='utf8'))
+        self.assertEqual((out/'follow-up.md').read_text(encoding='utf8').count('- [ ]'),18)
+        self.assertRaises(FileExistsError,self.a.report,self.obj,out)
+
+    def test_site(self):
+        for prefix in ('','zh/'):
+            for slug in ['']+['skills/'+i+'/' for i in soskills.available()]:
+                src=(Path('dist')/prefix/slug/'index.html').read_text(encoding='utf8')
+                self.assertIn('lang="zh-CN"' if prefix else 'lang="en"',src)
+                self.assertIn('href="/'+('' if prefix else 'zh/')+slug+'"',src)
+                if slug:
+                    for part in ('install','use','uninstall','scope','update'):
+                        self.assertIn('id="'+part+'"',src)

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 410" fill="none">
+<defs>
+<pattern id="grid" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#c6c8c0"/></pattern>
+<pattern id="stripe" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0v6" stroke="#1b3029" stroke-width="2"/></pattern>
+<g id="sheet" stroke="#203029" stroke-width="1.5" stroke-linejoin="round"><path fill="#faf8ef" d="m78 169 184 96 186-96v11L262 278 78 180z"/><path fill="url(#stripe)" d="m262 265 186-96v11L262 278z"/><path fill="currentColor" d="m78 169 184-96 186 96-186 96z"/></g>
+<path id="cross" d="M-6 0H6M0-6V6" stroke="#233932" stroke-width="1.5"/>
+</defs>
+<path fill="url(#grid)" d="M20 15h500v380H20z"/>
+<g stroke="#889087" stroke-dasharray="4 5"><path d="M22 301 504 50M22 50l482 251M78 80v240M448 80v240M262 12v387"/></g>
+<use href="#sheet" y="95" color="#bed3c7"/><use href="#sheet" y="53" color="#f9f8ee"/>
+<g stroke="#21302d" stroke-width="1.2"><path d="m131 214 126-65m-112 73 127-66m-112 73 127-66m-110 74 126-65M250 269l98-51m-85 58 110-57m-94 65 108-57"/></g>
+<use href="#sheet" y="7" color="#f7ead5"/>
+<use href="#sheet" y="-44" color="#ff602e"/>
+<g transform="matrix(1 .52 -1 .52 260 40)" fill="#fff3dc"><path d="M21 21H139V44H47v22h92v73H21v-24h92V91H21z"/></g>
+<g stroke="#233932"><path d="M80 267H39v64h54M373 77h89V37" fill="none"/><circle cx="80" cy="267" r="3" fill="#233932"/><circle cx="373" cy="77" r="3" fill="#233932"/></g>
+<use href="#cross" x="39" y="37"/><use href="#cross" x="490" y="331"/>
+<g fill="#233932" font-family="monospace" font-size="12"><text x="400" y="29">SKILL.md</text><text x="38" y="350">/scripts</text></g></svg>
