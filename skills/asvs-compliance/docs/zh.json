@@ -9,6 +9,20 @@
   "notes": "result-1 包含 report.md、matrix.csv、follow-up.md、summary.json 和 snapshot.json。使用 --lang zh 或 --lang en 选择报告语言。条文保留英文原文。未通过优先列出。复验用新目录，不覆盖记录。",
   "defaults": "只输入技能名，先显示 L2 范围和所需证据，默认不写文件。明确建档后，253 项从待验收开始。不同站点和环境各自建档。",
   "starter": "可单独使用。请提供站点与环境、发布版本、现有测试或审批记录。无版本时可先整理证据，不得确认通过或不适用。",
-  "extra": "start 在 ~/asvs-reports/ 下创建唯一目录并打印路径，可用 --out 指定新目录。复验比较要求项目、等级与章节一致，列出状态和证据字段变化，不继承审批。",
-  "commands": "python3 \"$skill/scripts/asvs.py\" start --project Store --revision 1.4 --chapters 7 --out review-1\npython3 \"$skill/scripts/asvs.py\" summary review-1/ledger.json\npython3 \"$skill/scripts/asvs.py\" start --project Store --revision 1.5 --chapters 7 --out review-2\npython3 \"$skill/scripts/asvs.py\" compare review-1/ledger.json review-2/ledger.json"
+  "extra": "日志包含数据保护与日志两章，L1 仅有数据保护条目，建议选 L2。先用 preview 查看所选范围，不写文件。web 表示全部章节，其他场景可重复指定并取并集。确认后把 preview 换成 start，补上项目和版本。next 默认显示前 5 项，依次列出未通过、部分满足和待验收，不输出证据内容。 start 在 ~/asvs-reports/ 下创建唯一目录并打印路径，可用 --out 指定新目录。复验比较要求项目、等级与章节一致，列出状态和证据字段变化，不继承审批。",
+  "commands": "python3 \"$skill/scripts/asvs.py\" preview --profile login --profile upload\npython3 \"$skill/scripts/asvs.py\" next ledger.json --limit 5\npython3 \"$skill/scripts/asvs.py\" start --project Store --revision 1.4 --chapters 7 --out review-1\npython3 \"$skill/scripts/asvs.py\" summary review-1/ledger.json\npython3 \"$skill/scripts/asvs.py\" start --project Store --revision 1.5 --chapters 7 --out review-2\npython3 \"$skill/scripts/asvs.py\" compare review-1/ledger.json review-2/ledger.json",
+  "profiles": {
+    "web": "网站",
+    "login": "登录",
+    "session": "会话",
+    "api": "接口",
+    "upload": "上传",
+    "form": "表单",
+    "privacy": "隐私",
+    "oauth": "联合登录",
+    "admin": "后台",
+    "frontend": "前端",
+    "logging": "日志",
+    "access": "权限"
+  }
 }

@@ -2,7 +2,7 @@
 
 将功能需求转成设计决策和验收条件，每项都能回查 OWASP 条文。
 
-[SoSkills](https://soskills.sohophp.app/zh/skills/asvs-guidance/) · v1.1.0
+[SoSkills](https://soskills.sohophp.app/zh/skills/asvs-guidance/) · v1.2.0
 
 ## 能力范围
 
@@ -19,6 +19,15 @@ $asvs-guidance
 ```
 
 可单独使用。直接执行脚本也会显示默认建议。验收时保留条文编号、预期结果和证据需求，建议本身不能记为已通过。
+
+## 按场景试用
+
+选好 Agent 和场景后，复制命令即可预览，不写文件。
+
+```bash
+skill="$HOME/.agents/skills/asvs-guidance"
+python3 "$skill/scripts/asvs.py" recommend --profile web --level 2
+```
 
 ## 安装
 
@@ -39,7 +48,7 @@ python3 soskills.py list
 
 ## Agent 兼容性
 
-Codex 和 OpenCode 推荐共享目录。指定客户端时，安装、更新、卸载均带 --agent ID。可以多次指定。shared 和 codex 共用一份，移除共享副本会影响所有读取它的客户端。
+Codex 和 OpenCode 推荐共享目录。指定客户端时，安装、更新、卸载均带 --agent ID。可以多次指定。相同路径的 Agent 共用一份，移除共享副本会影响所有读取它的客户端。
 
 ```text
 shared     Shared           ~/.agents/skills
@@ -51,6 +60,16 @@ gemini     Gemini CLI       ~/.gemini/skills
 cursor     Cursor           ~/.cursor/skills
 kiro       Kiro             ~/.kiro/skills
 amp        Amp              ~/.config/agents/skills
+cline      Cline            ~/.agents/skills
+kimi-code-cli Kimi Code CLI    ~/.agents/skills
+warp       Warp             ~/.agents/skills
+zed        Zed              ~/.agents/skills
+qwen-code  Qwen Code        ~/.qwen/skills
+trae       Trae             ~/.trae/skills
+trae-cn    Trae CN          ~/.trae-cn/skills
+windsurf   Windsurf         ~/.codeium/windsurf/skills
+goose      Goose            ~/.config/goose/skills
+kilo       Kilo Code        ~/.kilo/skills
 ```
 
 仅针对本地技能目录。发现和执行取决于客户端版本、工作区信任及脚本权限。WSL 与 Windows 的主目录独立，云端代理可能需另行导入。不能运行 Python 时可读取目录内的标准数据，以文本形式回答。
@@ -74,7 +93,7 @@ python3 "$skill/scripts/asvs.py" list --level 2 --section 7.4
 
 ## 更多用法
 
-9 个预设可叠加，按场景交替推荐并去重。web 网站、login 登录、session 会话、api 接口、upload 上传、form 表单、privacy 隐私、oauth 联合登录、admin 后台。支持完整编号和 JSON。
+12 个场景可组合。重复使用 --profile 可交替取条并去重。用 list 查询完整编号，或加 --json 导出结构化结果。
 
 ```bash
 skill="$HOME/.agents/skills/asvs-guidance"

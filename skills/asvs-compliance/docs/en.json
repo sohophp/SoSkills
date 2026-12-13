@@ -9,6 +9,20 @@
   "notes": "Open report.md, matrix.csv, follow-up.md, summary.json and snapshot.json in result-1. Set --lang en or --lang zh for labels. Requirements retain the original English. Failed items come first. Use a fresh directory for each report.",
   "defaults": "Invoke by name alone for a read-only L2 overview and evidence requests. On explicit creation, all 253 items start pending. Use a separate project for each site and environment.",
   "starter": "Works independently. Provide the site and environment, release, and existing reports or approvals. An unspecified release cannot receive passed or not-applicable decisions.",
-  "extra": "start prints a new path under ~/asvs-reports/ unless --out selects a fresh directory. Compare reviews of the same project, level and chapters to see changed fields. A new release never inherits approvals.",
-  "commands": "python3 \"$skill/scripts/asvs.py\" start --project Store --revision 1.4 --chapters 7 --out review-1\npython3 \"$skill/scripts/asvs.py\" summary review-1/ledger.json\npython3 \"$skill/scripts/asvs.py\" start --project Store --revision 1.5 --chapters 7 --out review-2\npython3 \"$skill/scripts/asvs.py\" compare review-1/ledger.json review-2/ledger.json"
+  "extra": "Logging includes data protection. At L1 only data protection contributes items, so prefer L2. Preview the scope without writing files. Use web alone for all chapters or combine narrower profiles. Replace preview with start and supply project and release when ready. The next command returns five open items ordered by failed, partial and pending, without private evidence. start prints a new path under ~/asvs-reports/ unless --out selects a fresh directory. Compare reviews of the same project, level and chapters to see changed fields. A new release never inherits approvals.",
+  "commands": "python3 \"$skill/scripts/asvs.py\" preview --profile login --profile upload\npython3 \"$skill/scripts/asvs.py\" next ledger.json --limit 5\npython3 \"$skill/scripts/asvs.py\" start --project Store --revision 1.4 --chapters 7 --out review-1\npython3 \"$skill/scripts/asvs.py\" summary review-1/ledger.json\npython3 \"$skill/scripts/asvs.py\" start --project Store --revision 1.5 --chapters 7 --out review-2\npython3 \"$skill/scripts/asvs.py\" compare review-1/ledger.json review-2/ledger.json",
+  "profiles": {
+    "web": "Web app",
+    "login": "Sign-in",
+    "session": "Session",
+    "api": "API",
+    "upload": "Upload",
+    "form": "Form",
+    "privacy": "Privacy",
+    "oauth": "OAuth",
+    "admin": "Admin",
+    "frontend": "Browser UI",
+    "logging": "Logging",
+    "access": "Access control"
+  }
 }

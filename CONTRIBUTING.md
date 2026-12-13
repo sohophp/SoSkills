@@ -58,3 +58,5 @@ npx wrangler@4 deploy --dry-run
 - [Agent Skills specification](https://agentskills.io/specification) · [Codex](https://developers.openai.com/codex/skills/) · [OpenCode](https://opencode.ai/docs/skills/)
 - [Claude Code](https://code.claude.com/docs/en/skills) · [Copilot](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference) · [Gemini CLI](https://geminicli.com/docs/cli/skills/) · [Cursor](https://cursor.com/docs/context/skills) · [Kiro](https://kiro.dev/docs/skills/) · [Amp](https://ampcode.com/manual)
 - Design references: [OWASP security-guidance](https://github.com/OWASP/secure-agent-playbook/tree/main/plugins/code-security-skills/skills/security-guidance) and [ASVS Checklist](https://github.com/shenril/owasp-asvs-checklist). Recommendations are local editorial choices. Profile selection does not modify the ASVS level of any requirement.
+
+- [Agent path registry](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) · Verify user-level discovery paths before adding targets. Run lifecycle tests for all aliases.

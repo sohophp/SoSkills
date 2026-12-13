@@ -5,6 +5,12 @@ description: Map existing review evidence to OWASP ASVS 5.0.0 requirements and e
 
 # 按证据验收
 
+## Scenario selection / 场景选择
+
+For logging, include data protection (V14) alongside V16. At L1 only V14 contributes items, so explain the gap and offer L2. For a named feature run preview --profile NAME before proposing a register. Show the level, chapter counts and one next action. Use the same scope for start only when requested. Repeat --profile to combine narrow scopes. Use web alone for full coverage at the chosen level. An explicit --chapters replaces profiles. For an existing ledger use summary and next FILE --limit 5 (failed, partial, then pending). Ask for the missing evidence for the first item. An empty queue does not certify compliance.
+
+web (Web app/网站) all · login (Sign-in/登录) V6/7/8 · session (Session/会话) V7 · api (API/接口) V4/8 · upload (Upload/上传) V5 · form (Form/表单) V1/2/3 · privacy (Privacy/隐私) V14 · oauth (OAuth/联合登录) V9/10 · admin (Admin/后台) V6/7/8/16 · frontend (Browser UI/前端) V1/3 · logging (Logging/日志) V14/16 · access (Access control/权限) V8
+
 ## Standalone defaults / 单独调用
 
 Work independently. Use the user's language and resolve scripts relative to this SKILL.md. With no arguments or supplied evidence, offer an L2 baseline (253 pending) and three useful inputs: release, site/environment, and existing evidence. Show the start command, without writing files or requesting an exhaustive questionnaire. For a named module, suggest the relevant chapters and explicitly label the scope. Read [evidence examples](references/evidence.md) for missing, conflicting, or partial evidence.

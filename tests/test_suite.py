@@ -148,3 +148,21 @@ class Toolkit(unittest.TestCase):
         self.assertIn('Selected chapters V7',(result/'report.md').read_text(encoding='utf8'))
         self.assertIn('Failed',(result/'follow-up.md').read_text(encoding='utf8').splitlines()[4])
         self.assertEqual(json.loads((result/'summary.json').read_bytes())['counts']['failed'],1)
+
+    def test_scopes_and_queue(self):
+        guide=load('guide',soskills.SOURCE/self.g/'scripts/asvs.py')
+        self.assertEqual(set(guide.PROFILES),set(self.a.SCOPES))
+        for key in (self.g,self.c):
+            for lang in ('zh','en'):
+                doc=json.loads((soskills.SOURCE/key/'docs'/(lang+'.json')).read_bytes())
+                self.assertEqual(set(doc['profiles']),set(guide.PROFILES))
+        for chapters in self.a.SCOPES.values():
+            for level in (1,2,3):
+                preview=self.a.preview(level,chapters)
+                self.assertEqual(sum(preview['by_chapter'].values()),len(self.a.init('Demo','1',level,chapters)['records']))
+        self.obj['records'][-2].update(status='partial',reason='limited',evidence='private')
+        self.obj['records'][-1].update(status='failed',reason='missing',evidence='private')
+        items=self.a.follow_up(self.obj,3)
+        self.assertEqual([x['status'] for x in items],['failed','partial','pending'])
+        self.assertNotIn('private',str(items))
+        self.assertRaises(ValueError,self.a.follow_up,self.obj,0)

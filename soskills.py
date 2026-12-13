@@ -21,6 +21,16 @@ AGENTS = {
     'cursor': ('Cursor', '.cursor/skills'),
     'kiro': ('Kiro', '.kiro/skills'),
     'amp': ('Amp', '.config/agents/skills'),
+    'cline': ('Cline', '.agents/skills'),
+    'kimi-code-cli': ('Kimi Code CLI', '.agents/skills'),
+    'warp': ('Warp', '.agents/skills'),
+    'zed': ('Zed', '.agents/skills'),
+    'qwen-code': ('Qwen Code', '.qwen/skills'),
+    'trae': ('Trae', '.trae/skills'),
+    'trae-cn': ('Trae CN', '.trae-cn/skills'),
+    'windsurf': ('Windsurf', '.codeium/windsurf/skills'),
+    'goose': ('Goose', '.config/goose/skills'),
+    'kilo': ('Kilo Code', '.kilo/skills'),
 }
 
 
@@ -124,6 +134,7 @@ def main():
     if not names:
         parser.error('Specify a skill ID. Use list for available skills.')
     locations = roots(args.agent or (list(AGENTS) if args.action == 'doctor' else None))
+    flags = ''.join(' --agent '+key for key in args.agent or [])
     for name in names:
         found = []
         for root in locations:
@@ -139,7 +150,7 @@ def main():
             print(f'{root/name}  {result}')
         if args.action == 'doctor':
             if not found:
-                print(f'{name}: absent. Recommended: python3 soskills.py install {name}')
+                print(f'{name}: absent. Recommended: python3 soskills.py install {name}{flags}')
             elif len(found)>1:
                 print(f'{name}: multiple copies. Check agent discovery order.')
     if args.dry_run:

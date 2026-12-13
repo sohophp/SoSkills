@@ -13,5 +13,8 @@ These are project presets, not OWASP assurance profiles. Use the leading section
 | privacy · 隐私 | 14.1 14.2 14.3 16.1 16.2 12.1 | Map sensitive fields to lifecycle decisions → data inventory and retention approvals |
 | oauth · 联合登录 | 10.1 10.2 10.3 10.4 10.5 10.6 10.7 9.1 | Distinguish client, relying party and issuer → provider responsibility map |
 | admin · 后台 | 8.2 8.3 7.5 6.3 16.3 7.4 13.3 | Assign roles per site → approved operation matrix and audit requirements |
+| frontend · 前端 | 3.2 3.4 1.2 3.5 3.3 | Match UI rendering contexts to component contracts → reviewed UI examples |
+| logging · 日志 | 16.2 16.3 16.4 16.5 14.2 | Identify required events and excluded data → approved logging policy and redacted samples. L1 covers data protection only. |
+| access · 权限 | 8.2 8.3 8.1 16.3 | Assign roles to operations → approved role matrix |
 
 例：多站点共用 PHP 核心时，分别标出核心组件负责人、站点配置负责人和适用版本。不要把一个站点的验收记录套用到其他站点。

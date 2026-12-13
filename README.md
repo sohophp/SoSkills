@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md) · [Documentation](https://soskills.sohophp.app/)
 
-Independent skills for Codex, OpenCode, Claude Code, GitHub Copilot, Gemini CLI, Cursor, Kiro and Amp. Each folder in `skills/` contains its own instructions, data, scripts, reference material and bilingual guides. No runtime package downloads.
+Independent skills for Codex, OpenCode, Claude Code, GitHub Copilot, Gemini CLI, Cursor, Kiro, Amp, Cline, Kimi Code CLI, Warp, Zed, Qwen Code, Trae, Trae CN, Windsurf, Goose, Kilo Code. Each folder in `skills/` contains its own instructions, data, scripts, reference material and bilingual guides. No runtime package downloads.
 
 | Skill | Purpose |
 | --- | --- |

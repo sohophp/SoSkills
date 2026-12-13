@@ -2,7 +2,7 @@
 
 [English](README.md) · [中文文档](https://soskills.sohophp.app/zh/)
 
-为 Codex、OpenCode、Claude Code、GitHub Copilot、Gemini CLI、Cursor、Kiro 与 Amp 提供独立技能。每项技能自带说明、脚本、离线数据和双语文档。无需修改各项目的 AGENTS.md。
+为 Codex、OpenCode、Claude Code、GitHub Copilot、Gemini CLI、Cursor、Kiro、Amp、Cline、Kimi Code CLI、Warp、Zed、Qwen Code、Trae、Trae CN、Windsurf、Goose 和 Kilo Code 提供独立技能。每项技能自带说明、脚本、离线数据和双语文档。无需修改各项目的 AGENTS.md。
 
 | 技能 | 用途 |
 | --- | --- |

@@ -9,6 +9,20 @@
   "notes": "无结果时去掉 --term 或扩大范围。没有命中不能视为豁免。需要验收台账时可另装 ASVS Compliance。",
   "defaults": "只输入技能名，优先使用当前功能。没有上下文时从通用网站 L2 开始，最多推荐 5 条，给出适用条件、设计建议和证据需求。不改代码。",
   "starter": "可单独使用。直接执行脚本也会显示默认建议。验收时保留条文编号、预期结果和证据需求，建议本身不能记为已通过。",
-  "extra": "9 个预设可叠加，按场景交替推荐并去重。web 网站、login 登录、session 会话、api 接口、upload 上传、form 表单、privacy 隐私、oauth 联合登录、admin 后台。支持完整编号和 JSON。",
-  "commands": "python3 \"$skill/scripts/asvs.py\"\npython3 \"$skill/scripts/asvs.py\" profiles\npython3 \"$skill/scripts/asvs.py\" recommend --profile login --profile admin --limit 6\npython3 \"$skill/scripts/asvs.py\" list --section v5.0.0-7.4.1 --json"
+  "extra": "12 个场景可组合。重复使用 --profile 可交替取条并去重。用 list 查询完整编号，或加 --json 导出结构化结果。",
+  "commands": "python3 \"$skill/scripts/asvs.py\"\npython3 \"$skill/scripts/asvs.py\" profiles\npython3 \"$skill/scripts/asvs.py\" recommend --profile login --profile admin --limit 6\npython3 \"$skill/scripts/asvs.py\" list --section v5.0.0-7.4.1 --json",
+  "profiles": {
+    "web": "网站",
+    "login": "登录",
+    "session": "会话",
+    "api": "接口",
+    "upload": "上传",
+    "form": "表单",
+    "privacy": "隐私",
+    "oauth": "联合登录",
+    "admin": "后台",
+    "frontend": "前端",
+    "logging": "日志",
+    "access": "权限"
+  }
 }

@@ -2,7 +2,7 @@
 
 按发布版本整理复核证据，导出 ASVS 验收矩阵、补证清单和记录快照。
 
-[SoSkills](https://soskills.sohophp.app/zh/skills/asvs-compliance/) · v1.1.0
+[SoSkills](https://soskills.sohophp.app/zh/skills/asvs-compliance/) · v1.2.0
 
 ## 能力范围
 
@@ -19,6 +19,15 @@ $asvs-compliance
 ```
 
 可单独使用。请提供站点与环境、发布版本、现有测试或审批记录。无版本时可先整理证据，不得确认通过或不适用。
+
+## 按场景试用
+
+选好 Agent 和场景后，复制命令即可预览，不写文件。
+
+```bash
+skill="$HOME/.agents/skills/asvs-compliance"
+python3 "$skill/scripts/asvs.py" preview --profile web --level 2
+```
 
 ## 安装
 
@@ -39,7 +48,7 @@ python3 soskills.py list
 
 ## Agent 兼容性
 
-Codex 和 OpenCode 推荐共享目录。指定客户端时，安装、更新、卸载均带 --agent ID。可以多次指定。shared 和 codex 共用一份，移除共享副本会影响所有读取它的客户端。
+Codex 和 OpenCode 推荐共享目录。指定客户端时，安装、更新、卸载均带 --agent ID。可以多次指定。相同路径的 Agent 共用一份，移除共享副本会影响所有读取它的客户端。
 
 ```text
 shared     Shared           ~/.agents/skills
@@ -51,6 +60,16 @@ gemini     Gemini CLI       ~/.gemini/skills
 cursor     Cursor           ~/.cursor/skills
 kiro       Kiro             ~/.kiro/skills
 amp        Amp              ~/.config/agents/skills
+cline      Cline            ~/.agents/skills
+kimi-code-cli Kimi Code CLI    ~/.agents/skills
+warp       Warp             ~/.agents/skills
+zed        Zed              ~/.agents/skills
+qwen-code  Qwen Code        ~/.qwen/skills
+trae       Trae             ~/.trae/skills
+trae-cn    Trae CN          ~/.trae-cn/skills
+windsurf   Windsurf         ~/.codeium/windsurf/skills
+goose      Goose            ~/.config/goose/skills
+kilo       Kilo Code        ~/.kilo/skills
 ```
 
 仅针对本地技能目录。发现和执行取决于客户端版本、工作区信任及脚本权限。WSL 与 Windows 的主目录独立，云端代理可能需另行导入。不能运行 Python 时可读取目录内的标准数据，以文本形式回答。
@@ -76,10 +95,12 @@ result-1 包含 report.md、matrix.csv、follow-up.md、summary.json 和 snapsho
 
 ## 更多用法
 
-start 在 ~/asvs-reports/ 下创建唯一目录并打印路径，可用 --out 指定新目录。复验比较要求项目、等级与章节一致，列出状态和证据字段变化，不继承审批。
+日志包含数据保护与日志两章，L1 仅有数据保护条目，建议选 L2。先用 preview 查看所选范围，不写文件。web 表示全部章节，其他场景可重复指定并取并集。确认后把 preview 换成 start，补上项目和版本。next 默认显示前 5 项，依次列出未通过、部分满足和待验收，不输出证据内容。 start 在 ~/asvs-reports/ 下创建唯一目录并打印路径，可用 --out 指定新目录。复验比较要求项目、等级与章节一致，列出状态和证据字段变化，不继承审批。
 
 ```bash
 skill="$HOME/.agents/skills/asvs-compliance"
+python3 "$skill/scripts/asvs.py" preview --profile login --profile upload
+python3 "$skill/scripts/asvs.py" next ledger.json --limit 5
 python3 "$skill/scripts/asvs.py" start --project Store --revision 1.4 --chapters 7 --out review-1
 python3 "$skill/scripts/asvs.py" summary review-1/ledger.json
 python3 "$skill/scripts/asvs.py" start --project Store --revision 1.5 --chapters 7 --out review-2

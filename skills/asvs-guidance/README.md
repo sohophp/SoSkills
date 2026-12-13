@@ -2,7 +2,7 @@
 
 Turn a feature request into design decisions and acceptance criteria with traceable OWASP references.
 
-[SoSkills](https://soskills.sohophp.app/skills/asvs-guidance/) · v1.1.0
+[SoSkills](https://soskills.sohophp.app/skills/asvs-guidance/) · v1.2.0
 
 ## Scope
 
@@ -19,6 +19,15 @@ $asvs-guidance
 ```
 
 Works independently. Running the script without arguments also returns the starter list. Keep the IDs and expected results for acceptance. Recommendations do not establish a pass.
+
+## Try a scenario
+
+From the installed folder, preview a profile without writing files.
+
+```bash
+skill="$HOME/.agents/skills/asvs-guidance"
+python3 "$skill/scripts/asvs.py" recommend --profile web --level 2
+```
 
 ## Install
 
@@ -39,7 +48,7 @@ Look for “installed”, then open a session in the same environment. For a man
 
 ## Agent compatibility
 
-Shared is the default for Codex and OpenCode. Add --agent ID to every lifecycle command for a dedicated location. Repeat the flag for distinct locations. Shared and codex use one copy. Removing a shared copy affects every client that reads it.
+Shared is the default for Codex and OpenCode. Add --agent ID to every lifecycle command for a dedicated location. Repeat the flag for distinct locations. Targets with identical paths share one copy. Removing a shared copy affects every client that reads it.
 
 ```text
 shared     Shared           ~/.agents/skills
@@ -51,6 +60,16 @@ gemini     Gemini CLI       ~/.gemini/skills
 cursor     Cursor           ~/.cursor/skills
 kiro       Kiro             ~/.kiro/skills
 amp        Amp              ~/.config/agents/skills
+cline      Cline            ~/.agents/skills
+kimi-code-cli Kimi Code CLI    ~/.agents/skills
+warp       Warp             ~/.agents/skills
+zed        Zed              ~/.agents/skills
+qwen-code  Qwen Code        ~/.qwen/skills
+trae       Trae             ~/.trae/skills
+trae-cn    Trae CN          ~/.trae-cn/skills
+windsurf   Windsurf         ~/.codeium/windsurf/skills
+goose      Goose            ~/.config/goose/skills
+kilo       Kilo Code        ~/.kilo/skills
 ```
 
 These are local discovery paths. Support depends on client version, trust and script permissions. WSL and Windows have separate homes. A hosted agent may need its own import. If Python cannot run, use the bundled catalog for a text-only answer.
@@ -74,7 +93,7 @@ If a search is empty, remove --term or broaden the scope. A missing result is no
 
 ## More examples
 
-Combine nine profiles. Suggestions alternate between profiles and remove duplicate IDs. Choose web, login, session, api, upload, form, privacy, oauth or admin. Use full versioned IDs for precise lookup.
+Combine any of 12 profiles by repeating --profile. Suggestions alternate and deduplicate. Use list for exact IDs and --json for structured output.
 
 ```bash
 skill="$HOME/.agents/skills/asvs-guidance"

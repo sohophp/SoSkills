@@ -128,13 +128,49 @@ def report(obj,folder,lang='zh'):
         w.writerows([cell(x) for x in a] for a in output)
     (folder/'NOTICE.md').write_bytes((ROOT/'NOTICE.md').read_bytes())
     return state
+# Editorial chapter scopes. Empty chapters mean the entire selected level.
+SCOPES = {
+    'web': [],
+    'login': [6, 7, 8],
+    'session': [7],
+    'api': [4, 8],
+    'upload': [5],
+    'form': [1, 2, 3],
+    'privacy': [14],
+    'oauth': [9, 10],
+    'admin': [6, 7, 8, 16],
+    'frontend': [1, 3],
+    'logging': [14, 16],
+    'access': [8],
+}
+
+
+def preview(level=2, chapters=None):
+    ids = select(level, chapters or [])
+    check(ids, 'No requirements in this scope')
+    counts = Counter(i.split('.')[0] for i in ids)
+    return dict(level=level, chapters=chapters or [], total=len(ids),
+                pending=len(ids), by_chapter={'V'+k:v for k,v in counts.items()})
+
+
+def follow_up(doc, limit):
+    rows = validate(doc)
+    check(limit > 0, 'Use a positive limit')
+    # Only public catalogue text and status. Exclude private evidence and notes.
+    return [dict(id='v5.0.0-'+r['id'], status=status, requirement=INDEX[r['id']][1])
+            for status in ('failed','partial','pending')
+            for r in rows if r['status']==status][:limit]
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     sub=p.add_subparsers(dest='cmd')
-    for mode in ('list','init','start'):
+    for mode in ('list','init','start','preview'):
         b=sub.add_parser(mode)
         b.add_argument('--level',type=int,default=2)
-        b.add_argument('--chapters',type=int,nargs='+',default=[])
+        scope=b.add_mutually_exclusive_group()
+        scope.add_argument('--profile',action='append',choices=SCOPES)
+        scope.add_argument('--chapters',type=int,nargs='+',default=[])
         if mode in ('init','start'):
             if mode=='init':
                 b.add_argument('file',type=Path)
@@ -150,12 +186,23 @@ def main():
     b.add_argument('file',type=Path)
     b.add_argument('folder',type=Path)
     b.add_argument('--lang',choices=['zh','en'],default='zh')
+    queue=sub.add_parser('next')
+    queue.add_argument('file',type=Path)
+    queue.add_argument('--limit',type=int,default=5)
     args=p.parse_args()
+    if getattr(args,'profile',None):
+        if 'web' in args.profile and len(set(args.profile))>1:
+            p.error('web covers all chapters. Choose web alone or combine narrower profiles.')
+        args.chapters=sorted({n for key in args.profile for n in SCOPES[key]})
     if not args.cmd:
         print('Recommended / 推荐: L2 · 253 items · pending / 待验收\n'
-              'start --project Store --revision 1.4 [--chapters 7]\n'
+              'preview --profile login\nstart --project Store --revision 1.4 --profile login\nnext ledger.json\n'
               'summary ledger.json\nreport ledger.json result --lang en\n'
               'compare previous.json ledger.json')
+    elif args.cmd=='preview':
+        print(json.dumps(preview(args.level,args.chapters),indent=2))
+    elif args.cmd=='next':
+        print(json.dumps(follow_up(load_ledger(args.file),args.limit),indent=2))
     elif args.cmd=='list':
         for i in select(args.level,args.chapters):
             print('v5.0.0-'+i,'L'+str(INDEX[i][0]),INDEX[i][1])

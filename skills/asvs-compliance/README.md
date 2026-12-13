@@ -2,7 +2,7 @@
 
 Organize review evidence by release and export an ASVS matrix, open items and a reproducible snapshot.
 
-[SoSkills](https://soskills.sohophp.app/skills/asvs-compliance/) · v1.1.0
+[SoSkills](https://soskills.sohophp.app/skills/asvs-compliance/) · v1.2.0
 
 ## Scope
 
@@ -19,6 +19,15 @@ $asvs-compliance
 ```
 
 Works independently. Provide the site and environment, release, and existing reports or approvals. An unspecified release cannot receive passed or not-applicable decisions.
+
+## Try a scenario
+
+From the installed folder, preview a profile without writing files.
+
+```bash
+skill="$HOME/.agents/skills/asvs-compliance"
+python3 "$skill/scripts/asvs.py" preview --profile web --level 2
+```
 
 ## Install
 
@@ -39,7 +48,7 @@ Look for “installed”, then open a session in the same environment. For a man
 
 ## Agent compatibility
 
-Shared is the default for Codex and OpenCode. Add --agent ID to every lifecycle command for a dedicated location. Repeat the flag for distinct locations. Shared and codex use one copy. Removing a shared copy affects every client that reads it.
+Shared is the default for Codex and OpenCode. Add --agent ID to every lifecycle command for a dedicated location. Repeat the flag for distinct locations. Targets with identical paths share one copy. Removing a shared copy affects every client that reads it.
 
 ```text
 shared     Shared           ~/.agents/skills
@@ -51,6 +60,16 @@ gemini     Gemini CLI       ~/.gemini/skills
 cursor     Cursor           ~/.cursor/skills
 kiro       Kiro             ~/.kiro/skills
 amp        Amp              ~/.config/agents/skills
+cline      Cline            ~/.agents/skills
+kimi-code-cli Kimi Code CLI    ~/.agents/skills
+warp       Warp             ~/.agents/skills
+zed        Zed              ~/.agents/skills
+qwen-code  Qwen Code        ~/.qwen/skills
+trae       Trae             ~/.trae/skills
+trae-cn    Trae CN          ~/.trae-cn/skills
+windsurf   Windsurf         ~/.codeium/windsurf/skills
+goose      Goose            ~/.config/goose/skills
+kilo       Kilo Code        ~/.kilo/skills
 ```
 
 These are local discovery paths. Support depends on client version, trust and script permissions. WSL and Windows have separate homes. A hosted agent may need its own import. If Python cannot run, use the bundled catalog for a text-only answer.
@@ -76,10 +95,12 @@ Open report.md, matrix.csv, follow-up.md, summary.json and snapshot.json in resu
 
 ## More examples
 
-start prints a new path under ~/asvs-reports/ unless --out selects a fresh directory. Compare reviews of the same project, level and chapters to see changed fields. A new release never inherits approvals.
+Logging includes data protection. At L1 only data protection contributes items, so prefer L2. Preview the scope without writing files. Use web alone for all chapters or combine narrower profiles. Replace preview with start and supply project and release when ready. The next command returns five open items ordered by failed, partial and pending, without private evidence. start prints a new path under ~/asvs-reports/ unless --out selects a fresh directory. Compare reviews of the same project, level and chapters to see changed fields. A new release never inherits approvals.
 
 ```bash
 skill="$HOME/.agents/skills/asvs-compliance"
+python3 "$skill/scripts/asvs.py" preview --profile login --profile upload
+python3 "$skill/scripts/asvs.py" next ledger.json --limit 5
 python3 "$skill/scripts/asvs.py" start --project Store --revision 1.4 --chapters 7 --out review-1
 python3 "$skill/scripts/asvs.py" summary review-1/ledger.json
 python3 "$skill/scripts/asvs.py" start --project Store --revision 1.5 --chapters 7 --out review-2

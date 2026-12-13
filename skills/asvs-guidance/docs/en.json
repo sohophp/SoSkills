@@ -9,6 +9,20 @@
   "notes": "If a search is empty, remove --term or broaden the scope. A missing result is not an exemption. For an evidence register, install ASVS Compliance separately.",
   "defaults": "Invoke by name alone. Start with the current feature or a generic L2 web app. Get up to five starting points, applicability notes, design choices and evidence requests. No edits by default.",
   "starter": "Works independently. Running the script without arguments also returns the starter list. Keep the IDs and expected results for acceptance. Recommendations do not establish a pass.",
-  "extra": "Combine nine profiles. Suggestions alternate between profiles and remove duplicate IDs. Choose web, login, session, api, upload, form, privacy, oauth or admin. Use full versioned IDs for precise lookup.",
-  "commands": "python3 \"$skill/scripts/asvs.py\"\npython3 \"$skill/scripts/asvs.py\" profiles\npython3 \"$skill/scripts/asvs.py\" recommend --profile login --profile admin --limit 6\npython3 \"$skill/scripts/asvs.py\" list --section v5.0.0-7.4.1 --json"
+  "extra": "Combine any of 12 profiles by repeating --profile. Suggestions alternate and deduplicate. Use list for exact IDs and --json for structured output.",
+  "commands": "python3 \"$skill/scripts/asvs.py\"\npython3 \"$skill/scripts/asvs.py\" profiles\npython3 \"$skill/scripts/asvs.py\" recommend --profile login --profile admin --limit 6\npython3 \"$skill/scripts/asvs.py\" list --section v5.0.0-7.4.1 --json",
+  "profiles": {
+    "web": "Web app",
+    "login": "Sign-in",
+    "session": "Session",
+    "api": "API",
+    "upload": "Upload",
+    "form": "Form",
+    "privacy": "Privacy",
+    "oauth": "OAuth",
+    "admin": "Admin",
+    "frontend": "Browser UI",
+    "logging": "Logging",
+    "access": "Access control"
+  }
 }

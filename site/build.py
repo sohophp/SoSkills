@@ -41,16 +41,23 @@ def picker():
 def sections(m):
     key=m['id']
     d=m[lang]
+    scenario=[]
+    if d.get('profiles'):
+        command='recommend' if key=='asvs-guidance' else 'preview'
+        scenario=[('scenario',t('Try a scenario','按场景试用'),[
+            t('From the installed folder, preview a profile without writing files.','选好 Agent 和场景后，复制命令即可预览，不写文件。'),
+            ('bash',f'skill="$HOME/.agents/skills/{key}"\npython3 "$skill/scripts/asvs.py" {command} --profile web --level 2')])]
     return [
     ('scope',t('Scope','能力范围'),[d['scope'],d['limits']]),
     ('defaults',t('Recommended defaults','默认推荐'),[d.get('defaults',d['summary']),('prompt',f'${key}'),d.get('starter',d['prompt'])]),
+    *scenario,
     ('install',t('Install','安装'),[
         t('Use Python 3.9+ and Git in Linux, macOS or WSL. Run as your normal user. Clone once and skip the first command if you have the repository.', '在 Linux、macOS 或 WSL 中用普通用户运行，需 Git 和 Python 3.9+。已克隆项目时跳过第一行。'),
         ('bash',f'git clone {REPO}.git ~/SoSkills\ncd ~/SoSkills\npython3 soskills.py install {key}\npython3 soskills.py list'),
         t('Look for “installed”, then open a session in the same environment. For a manual install, copy this entire folder into the location below. Use doctor before adding another copy.', '确认状态为 installed，在同一环境下新建会话。手动安装时将技能目录完整复制到下方路径。增加第二份副本前先运行 doctor。'),
         ('path',f'~/.agents/skills/{key}/')]),
     ('agents',t('Agent compatibility','Agent 兼容性'),[
-        t('Shared is the default for Codex and OpenCode. Add --agent ID to every lifecycle command for a dedicated location. Repeat the flag for distinct locations. Shared and codex use one copy. Removing a shared copy affects every client that reads it.', 'Codex 和 OpenCode 推荐共享目录。指定客户端时，安装、更新、卸载均带 --agent ID。可以多次指定。shared 和 codex 共用一份，移除共享副本会影响所有读取它的客户端。'),
+        t('Shared is the default for Codex and OpenCode. Add --agent ID to every lifecycle command for a dedicated location. Repeat the flag for distinct locations. Targets with identical paths share one copy. Removing a shared copy affects every client that reads it.', 'Codex 和 OpenCode 推荐共享目录。指定客户端时，安装、更新、卸载均带 --agent ID。可以多次指定。相同路径的 Agent 共用一份，移除共享副本会影响所有读取它的客户端。'),
         ('paths','\n'.join(f'{key:10} {name:16} ~/{path}' for key,(name,path) in AGENTS.items())),
         t('These are local discovery paths. Support depends on client version, trust and script permissions. WSL and Windows have separate homes. A hosted agent may need its own import. If Python cannot run, use the bundled catalog for a text-only answer.', '仅针对本地技能目录。发现和执行取决于客户端版本、工作区信任及脚本权限。WSL 与 Windows 的主目录独立，云端代理可能需另行导入。不能运行 Python 时可读取目录内的标准数据，以文本形式回答。')]),
     ('use',t('Use the skill','使用方式'),[
@@ -107,7 +114,7 @@ for lang in ('en','zh'):
         cards+=f"""<a class="card" href="{dest}"><div class="meta"><span>/{i:02d}</span> {h(m['category'])} <em>v{h(m['version'])}</em></div>
         <h3>{h(d['name'])}</h3><p>{h(d['summary'])}</p><b>{t('Read guide','查看文档')} <span>→</span></b></a>"""
     title=t('Skills for coding agents','编程助手技能库')
-    intro=t('One skill, eight coding agents. Choose your agent and get the right commands for your setup.','一份技能，适配八款编程助手。选择你使用的 Agent，获取对应的安装和使用命令。')
+    intro=t(f'Choose from {len(AGENTS)-1} coding agents for tailored commands. Start with design guidance or organize existing evidence.',f'支持 {len(AGENTS)-1} 款开发助手的安装路径。开发前选设计建议，发布前整理验收证据。')
     setup=t('Pick a skill from the library above. Replace the example ID to install another skill. The installer works offline after cloning.','在上方选择技能。替换示例中的名称即可安装其他技能。克隆后可离线安装。')
     example=block(('bash',f"git clone {REPO}.git ~/SoSkills\ncd ~/SoSkills\npython3 soskills.py install {catalog[0]['id']}"))
     page('',title,intro,f"""<main><div class="hero"><div><div class="tag">SOHOPHP / {t('DEVELOPER TOOLS','开发工具')}</div>
@@ -124,7 +131,11 @@ for lang in ('en','zh'):
         md=['# '+title,'',d['summary'],'',f'[SoSkills]({URL}{prefix}skills/{key}/) · v'+m['version'],'']
         for anchor,label,items in sections(m):
             links+=f'<a href="#{anchor}">{label}</a>'
-            html+=f'<section id="{anchor}"><h2>{label}</h2>'+''.join(map(block,items))+'</section>'
+            controls=''
+            if anchor=='scenario':
+                options=''.join(f'<option value="{h(k)}">{h(v)} · {h(k)}</option>' for k,v in d['profiles'].items())
+                controls=f'<label class="picker">{t("Scenario","场景")}<select id="profile">{options}</select></label><label class="picker">{t("Level","等级")}<select id="level"><option>1</option><option selected>2</option><option>3</option></select></label>'
+            html+=f'<section id="{anchor}"><h2>{label}</h2>{controls}'+''.join(map(block,items))+'</section>'
             md+=['## '+label,'']
             for item in items:
                 md+=[item if isinstance(item,str) else '```'+('bash' if item[0]=='bash' else 'text')+'\n'+item[1]+'\n```','']

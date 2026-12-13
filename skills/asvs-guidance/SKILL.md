@@ -5,6 +5,12 @@ description: Plan secure web features and select OWASP ASVS 5.0.0 design require
 
 # 安全开发指导
 
+## Scenario selection / 场景选择
+
+Match a named feature to a profile below. For combined features repeat --profile. Explain why the first choice fits and give one concrete acceptance outcome per suggestion. If the scope is ambiguous state one assumption and offer a narrower alternative. Preserve the user's explicit level and chapters.
+
+web (Web app/网站) · login (Sign-in/登录) · session (Session/会话) · api (API/接口) · upload (Upload/上传) · form (Form/表单) · privacy (Privacy/隐私) · oauth (OAuth/联合登录) · admin (Admin/后台) · frontend (Browser UI/前端) · logging (Logging/日志) · access (Access control/权限)
+
 ## Standalone defaults / 单独调用
 
 Run independently of any other skill. Resolve paths from this SKILL.md, not the current project. Match the user's language. If called by name alone, use the named feature from this conversation, or default to a generic web app. State that assumption and present up to five recommended L2 starting points. End with one optional choice of scenario. Do not edit files or require a questionnaire on first use.

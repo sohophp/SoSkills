@@ -1,18 +1,23 @@
 const zh = document.documentElement.lang === 'zh-CN';
 const picker = document.querySelector('#agent');
+const profile = document.querySelector('#profile');
+const level = document.querySelector('#level');
 const snippets = Array.from(document.querySelectorAll('.snippet'), box => {
   const code = box.querySelector('code');
-  return {code, source: code.textContent, type: box.querySelector('small').textContent};
+  return {code, scenario: !!box.closest('#scenario'), source: code.textContent, type: box.querySelector('small').textContent};
 });
 function renderAgent() {
   const id = picker.value;
   const folder = picker.selectedOptions[0].dataset.folder;
   document.querySelector('#where').textContent = '~/' + folder;
-  for (const {code, source, type} of snippets) {
+  for (const {code, source, type, scenario} of snippets) {
     if (type === 'paths') continue;
     let text = source.replaceAll('.agents/skills', folder);
+    if (scenario && profile && level) {
+      text = text.replace('--profile web --level 2', '--profile ' + profile.value + ' --level ' + level.value);
+    }
     if (id !== 'shared') {
-      text = text.replace(/python3 soskills\.py (install|list|update|uninstall)\b/g, '$& --agent ' + id);
+      text = text.replace(/python3 soskills\.py (install|list|update|uninstall|doctor)\b/g, '$& --agent ' + id);
     }
     if (type === 'prompt' && !['shared','codex'].includes(id)) {
       text = text.replace(/^\$([a-z0-9-]+)/, (_, name) =>
@@ -27,6 +32,8 @@ if (picker) {
     const saved = localStorage.getItem('soskills-agent');
     if (Array.from(picker.options).some(opt => opt.value === saved)) picker.value = saved;
   } catch {}
+  profile?.addEventListener('change', renderAgent);
+  level?.addEventListener('change', renderAgent);
   picker.addEventListener('change', renderAgent);
   renderAgent();
 }
