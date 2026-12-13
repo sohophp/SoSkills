@@ -78,7 +78,7 @@ def load_ledger(path):
     return doc
 
 
-def report(obj,folder,lang='zh'):
+def report(obj,folder,lang='zh',*,markdown_only=False):
     rows=validate(obj)
     en=lang=='en'
     labels=dict(pending='Pending',partial='Partial',failed='Failed',passed='Passed',na='Not applicable') if en else LABEL
@@ -101,16 +101,32 @@ def report(obj,folder,lang='zh'):
         c=Counter(r['status'] for r in rows if r['id'].startswith(str(n)+'.'))
         if c:
             lines.append('| V%d %s | %s |'%(n,name,' | '.join(map(str,[sum(c.values())]+[c[k] for k in LABEL]))))
-    lines+=[('| Total | ' if en else '| 合计 | ')+' | '.join(map(str,[len(rows)]+[counts[k] for k in LABEL]))+' |','',
-            '## Records' if en else '## 逐项记录','','| '+' | '.join(headers[:6])+' |','|---|---|---|---|---|---|']
+    lines+=[('| Total | ' if en else '| 合计 | ')+' | '.join(map(str,[len(rows)]+[counts[k] for k in LABEL]))+' |','']
+    columns=headers[:6]
+    if markdown_only:
+        open_rows=follow_up(obj,3)
+        tips=['## Next steps' if en else '## 下一步','']
+        if open_rows:
+            tips.append('Provide the release, environment and dated review results for these items.' if en else '请补充对应版本、站点环境及带日期的复核记录。优先处理以下条目。')
+            tips.extend(['']+['- '+r['id']+' · '+labels[r['status']]+' · '+clean(r['requirement']) for r in open_rows])
+        else:
+            tips.append('Confirm scope and approvals.' if en else '请核对范围和审批记录。')
+        lines+=tips+['']
+        columns.append('Requirement' if en else '条文原文')
+    lines+=['## Records' if en else '## 逐项记录','','| '+' | '.join(columns)+' |','|'+'---|'*len(columns)]
     output=[]
     for r in rows:
         i=r['id']
         a=['v5.0.0-'+i,labels[r['status']],r['reason'],r['evidence'],r['reviewer'],r['date']]
-        lines.append('| '+' | '.join(map(clean,a))+' |')
+        lines.append('| '+' | '.join(map(clean,a+([INDEX[i][1]] if markdown_only else [])))+' |')
         output.append(a+[str(INDEX[i][0]),INDEX[i][1]])
     raw=json.dumps(obj,ensure_ascii=False,indent=2).encode()
     lines+=['',('Snapshot SHA-256 ' if en else '记录快照 SHA-256 ')+sha256(raw).hexdigest(),'','[OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/tree/v5.0.0) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)']
+    if markdown_only:
+        folder.mkdir(parents=True,exist_ok=True,mode=0o700)
+        with (folder/'report.md').open('x',encoding='utf8') as f:
+            f.write(chr(10).join(lines)+chr(10))
+        return state
     folder.mkdir(parents=True,exist_ok=False)
     gaps = ['# Follow-up' if en else '# 补证与复验清单', '', clean(obj['project'])+' · '+clean(obj['revision'])+' · '+scope, '']
     for row in sorted(rows,key=lambda r:('failed','partial','pending','passed','na').index(r['status'])):
@@ -165,19 +181,25 @@ def follow_up(doc, limit):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     sub=p.add_subparsers(dest='cmd')
-    for mode in ('list','init','start','preview'):
+    for mode in ('list','init','start','preview','md'):
         b=sub.add_parser(mode)
         b.add_argument('--level',type=int,default=2)
         scope=b.add_mutually_exclusive_group()
         scope.add_argument('--profile',action='append',choices=SCOPES)
         scope.add_argument('--chapters',type=int,nargs='+',default=[])
-        if mode in ('init','start'):
+        if mode=='md':
+            b.add_argument('ledger',nargs='?',type=Path)
+            b.add_argument('--lang',choices=['zh','en'],default='zh')
+            b.set_defaults(level=None)
+        if mode in ('init','start','md'):
             if mode=='init':
                 b.add_argument('file',type=Path)
             else:
                 b.add_argument('--out',type=Path)
             b.add_argument('--project',required=mode=='init',default=Path.cwd().name or 'Project')
             b.add_argument('--revision',required=mode=='init',default='unspecified')
+        if mode=='md':
+            b.set_defaults(project=None,revision=None)
     sub.add_parser('summary').add_argument('file',type=Path)
     diff=sub.add_parser('compare')
     diff.add_argument('before',type=Path)
@@ -189,16 +211,22 @@ def main():
     queue=sub.add_parser('next')
     queue.add_argument('file',type=Path)
     queue.add_argument('--limit',type=int,default=5)
-    args=p.parse_args()
+    args=p.parse_args(sys.argv[1:] or ['md'])
     if getattr(args,'profile',None):
         if 'web' in args.profile and len(set(args.profile))>1:
             p.error('web covers all chapters. Choose web alone or combine narrower profiles.')
         args.chapters=sorted({n for key in args.profile for n in SCOPES[key]})
-    if not args.cmd:
-        print('Recommended / 推荐: L2 · 253 items · pending / 待验收\n'
-              'preview --profile login\nstart --project Store --revision 1.4 --profile login\nnext ledger.json\n'
-              'summary ledger.json\nreport ledger.json result --lang en\n'
-              'compare previous.json ledger.json')
+    if args.cmd=='md':
+        if args.ledger:
+            if args.level is not None or args.chapters or args.profile or args.project is not None or args.revision is not None:
+                p.error('Use the scope and release recorded in the ledger.')
+            doc=load_ledger(args.ledger)
+        else:
+            doc=init(args.project or Path.cwd().name or 'Project',args.revision or 'unspecified',2 if args.level is None else args.level,args.chapters)
+        folder=args.out or Path.home()/'asvs-reports'/datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f')
+        state=report(doc,folder,args.lang,markdown_only=True)
+        print(state)
+        print((folder/'report.md').resolve())
     elif args.cmd=='preview':
         print(json.dumps(preview(args.level,args.chapters),indent=2))
     elif args.cmd=='next':

@@ -166,3 +166,44 @@ class Toolkit(unittest.TestCase):
         self.assertEqual([x['status'] for x in items],['failed','partial','pending'])
         self.assertNotIn('private',str(items))
         self.assertRaises(ValueError,self.a.follow_up,self.obj,0)
+
+    def test_default_markdown(self):
+        import subprocess, sys, os
+        home=self.root.parent.resolve()
+        script=soskills.SOURCE/self.c/'scripts/asvs.py'
+        def run(*args,ok=True):
+            result=subprocess.run([sys.executable,'-B',str(script),*args],cwd=home,
+                env=dict(os.environ,HOME=str(home),USERPROFILE=str(home),PYTHONUTF8='1'),
+                capture_output=True,encoding='utf8')
+            self.assertEqual(result.returncode==0,ok,result.stderr)
+            if ok:
+                return Path(result.stdout.strip().splitlines()[-1])
+        first=run()
+        self.assertEqual(first.parent.parent,home/'asvs-reports')
+        self.assertEqual([x.name for x in first.parent.iterdir()],['report.md'])
+        self.assertNotEqual(first,run())
+        body=first.read_text(encoding='utf8')
+        self.assertIn('| 合计 | 253 | 253 |',body)
+        self.assertIn('## 下一步',body)
+        self.assertEqual(body.count('| v5.0.0-'),253)
+        (home/'ledger.json').write_text(json.dumps(self.obj),encoding='utf8')
+        doc=run('md','ledger.json','--lang','en','--out','review')
+        self.assertIn('Selected chapters V7',doc.read_text(encoding='utf8'))
+        run('md','--out','review',ok=False)
+        run('md','ledger.json','--level','1',ok=False)
+        self.assertIn('Selected chapters V7',doc.read_text(encoding='utf8'))
+
+    def test_bulk_commands(self):
+        import sys
+        def run(*args):
+            with patch.object(Path,'home',return_value=self.root), patch.object(sys,'argv',['soskills.py',*args]), patch('builtins.print'):
+                soskills.main()
+        folder=self.root/'.agents/skills'
+        run('install','--all')
+        for name in (self.g,self.c):
+            self.assertEqual(soskills.state(folder/name),'installed')
+        run('uninstall',self.g)
+        run('update','--all')
+        self.assertFalse((folder/self.g).exists())
+        run('uninstall','--all')
+        self.assertFalse((folder/self.c).exists())

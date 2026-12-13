@@ -4,11 +4,11 @@
   "scope": "Use this during design or implementation. Select relevant sections of the 345 bundled ASVS 5.0.0 requirements. Level 2 includes Level 1 and is the default. Narrow by chapter, section or English keyword.",
   "limits": "It does not verify a deployment or grant compliance. A text match does not establish applicability. No repository scan, network request or code change occurs when you query the catalog.",
   "prompt": "Plan logout for a PHP 7.2 admin panel. Use L2 chapter 7. Separate shared service responsibilities from site configuration and list evidence to collect.",
-  "output": "Expect a table of versioned IDs, plain-language requirements, design choices and evidence to collect. The example below prints the original English wording for section 7.4. Use --level 3 to include L3.",
+  "output": "Expect versioned IDs, plain-language requirements, design choices, expected behavior and evidence to collect.",
   "example": "python3 \"$skill/scripts/asvs.py\" list --level 2 --section 7.4",
   "notes": "If a search is empty, remove --term or broaden the scope. A missing result is not an exemption. For an evidence register, install ASVS Compliance separately.",
-  "defaults": "Invoke by name alone. Start with the current feature or a generic L2 web app. Get up to five starting points, applicability notes, design choices and evidence requests. No edits by default.",
-  "starter": "Works independently. Running the script without arguments also returns the starter list. Keep the IDs and expected results for acceptance. Recommendations do not establish a pass.",
+  "defaults": "Send this line for L2 guidance without editing code.",
+  "starter": "Get up to five recommendations for the current feature or a generic web app. Adding a development request applies the guidance during implementation.",
   "extra": "Combine any of 12 profiles by repeating --profile. Suggestions alternate and deduplicate. Use list for exact IDs and --json for structured output.",
   "commands": "python3 \"$skill/scripts/asvs.py\"\npython3 \"$skill/scripts/asvs.py\" profiles\npython3 \"$skill/scripts/asvs.py\" recommend --profile login --profile admin --limit 6\npython3 \"$skill/scripts/asvs.py\" list --section v5.0.0-7.4.1 --json",
   "profiles": {
@@ -24,5 +24,7 @@
     "frontend": "Browser UI",
     "logging": "Logging",
     "access": "Access control"
-  }
+  },
+  "simple": "Implement sign-in for the admin panel.",
+  "detail": "Design a file upload form for PHP 7.2 and Twig. Keep existing dependencies."
 }

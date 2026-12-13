@@ -4,11 +4,11 @@
   "scope": "适合设计和编码阶段。内置 ASVS 5.0.0 的 345 条要求，默认 L2（含 L1）。可按章节、条目或英文关键词缩小范围。",
   "limits": "设计建议不能证明部署符合要求。关键词命中不代表条目适用。查询目录不会扫描仓库、联网或改写代码。",
   "prompt": "为 PHP 7.2 后台设计退出登录功能，采用 L2 第 7 章。分开说明共享服务和站点配置的责任，并列出需保留的证据。",
-  "output": "输出包含版本编号、中文要求、设计决定和证据清单。以下命令列出 7.4 节的英文原文。使用 --level 3 可包含 L3。",
+  "output": "输出包含版本编号、中文要求、设计决定、预期行为和证据清单。",
   "example": "python3 \"$skill/scripts/asvs.py\" list --level 2 --section 7.4",
   "notes": "无结果时去掉 --term 或扩大范围。没有命中不能视为豁免。需要验收台账时可另装 ASVS Compliance。",
-  "defaults": "只输入技能名，优先使用当前功能。没有上下文时从通用网站 L2 开始，最多推荐 5 条，给出适用条件、设计建议和证据需求。不改代码。",
-  "starter": "可单独使用。直接执行脚本也会显示默认建议。验收时保留条文编号、预期结果和证据需求，建议本身不能记为已通过。",
+  "defaults": "只需发送下面这一行。默认采用 L2，先给建议，不修改代码。",
+  "starter": "优先根据当前功能给出最多 5 条建议，没有上下文时从通用 Web 应用开始。加上开发需求后，自动在实现中应用相应指导。",
   "extra": "12 个场景可组合。重复使用 --profile 可交替取条并去重。用 list 查询完整编号，或加 --json 导出结构化结果。",
   "commands": "python3 \"$skill/scripts/asvs.py\"\npython3 \"$skill/scripts/asvs.py\" profiles\npython3 \"$skill/scripts/asvs.py\" recommend --profile login --profile admin --limit 6\npython3 \"$skill/scripts/asvs.py\" list --section v5.0.0-7.4.1 --json",
   "profiles": {
@@ -24,5 +24,7 @@
     "frontend": "前端",
     "logging": "日志",
     "access": "权限"
-  }
+  },
+  "simple": "实现后台管理员登录功能。",
+  "detail": "为 PHP 7.2 和 Twig 设计文件上传表单，保留现有依赖。"
 }

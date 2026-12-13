@@ -1,16 +1,16 @@
 {
   "name": "ASVS Compliance",
-  "summary": "Organize review evidence by release and export an ASVS matrix, open items and a reproducible snapshot.",
+  "summary": "Generate a Markdown acceptance report from existing evidence. Missing evidence stays pending.",
   "scope": "Start with existing reports, approvals and design decisions for a specific release. L1 covers 70 items, L2 covers 253 and L3 covers 345. A chapter selection always stays a partial assessment.",
   "limits": "The tool checks record completeness. It cannot authenticate evidence, inspect a live system or certify a release. Keep private reports outside the source tree. No automated pass decisions.",
-  "prompt": "Use the attached approval and test reports for Store 1.4. Prepare an L2 chapter 7 register. Mark missing evidence pending. Export the matrix and follow-up list.",
-  "output": "Run the example in a fresh directory. Edit ledger.json between init and report. Use pending, partial, failed, passed or na. All decisions except pending require reason and evidence. For passed and na, record the actual reviewer and date (YYYY-MM-DD). Keep the original IDs. Omit --chapters for full scope.",
+  "prompt": "Review Store 1.4 using the attached evidence for L2 chapter 7. Export the full bundle including CSV and snapshot.",
+  "output": "The report includes totals, chapter summaries, priorities and individual records. Request a full export for CSV and snapshots.",
   "example": "python3 \"$skill/scripts/asvs.py\" init ledger.json --project Store --revision 1.4 --level 2 --chapters 7\n# Edit ledger.json before exporting reviewed results.\npython3 \"$skill/scripts/asvs.py\" report ledger.json result-1 --lang en",
   "notes": "Open report.md, matrix.csv, follow-up.md, summary.json and snapshot.json in result-1. Set --lang en or --lang zh for labels. Requirements retain the original English. Failed items come first. Use a fresh directory for each report.",
-  "defaults": "Invoke by name alone for a read-only L2 overview and evidence requests. On explicit creation, all 253 items start pending. Use a separate project for each site and environment.",
-  "starter": "Works independently. Provide the site and environment, release, and existing reports or approvals. An unspecified release cannot receive passed or not-applicable decisions.",
-  "extra": "Logging includes data protection. At L1 only data protection contributes items, so prefer L2. Preview the scope without writing files. Use web alone for all chapters or combine narrower profiles. Replace preview with start and supply project and release when ready. The next command returns five open items ordered by failed, partial and pending, without private evidence. start prints a new path under ~/asvs-reports/ unless --out selects a fresh directory. Compare reviews of the same project, level and chapters to see changed fields. A new release never inherits approvals.",
-  "commands": "python3 \"$skill/scripts/asvs.py\" preview --profile login --profile upload\npython3 \"$skill/scripts/asvs.py\" next ledger.json --limit 5\npython3 \"$skill/scripts/asvs.py\" start --project Store --revision 1.4 --chapters 7 --out review-1\npython3 \"$skill/scripts/asvs.py\" summary review-1/ledger.json\npython3 \"$skill/scripts/asvs.py\" start --project Store --revision 1.5 --chapters 7 --out review-2\npython3 \"$skill/scripts/asvs.py\" compare review-1/ledger.json review-2/ledger.json",
+  "defaults": "Send this line in your agent. No extra instructions required.",
+  "starter": "Open report.md in a new folder under ~/asvs-reports/. Without evidence all 253 L2 items remain pending. A supplied ledger keeps its scope and release.",
+  "extra": "Run the first command from the project directory for a new report. The second requires an existing ledger. Preview writes nothing. Use next for open items and compare for matching scopes.",
+  "commands": "python3 \"$skill/scripts/asvs.py\" md --lang en\npython3 \"$skill/scripts/asvs.py\" md ledger.json --lang en\npython3 \"$skill/scripts/asvs.py\" preview --profile login --profile upload\npython3 \"$skill/scripts/asvs.py\" next ledger.json\npython3 \"$skill/scripts/asvs.py\" compare previous.json ledger.json",
   "profiles": {
     "web": "Web app",
     "login": "Sign-in",
@@ -24,5 +24,7 @@
     "frontend": "Browser UI",
     "logging": "Logging",
     "access": "Access control"
-  }
+  },
+  "simple": "Use the attached QA results to report on sign-in.",
+  "detail": "Use the attached ledger.json to create an English Markdown report."
 }

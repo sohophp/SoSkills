@@ -17,7 +17,7 @@ function renderAgent() {
       text = text.replace('--profile web --level 2', '--profile ' + profile.value + ' --level ' + level.value);
     }
     if (id !== 'shared') {
-      text = text.replace(/python3 soskills\.py (install|list|update|uninstall|doctor)\b/g, '$& --agent ' + id);
+      text = text.replace(/python3 (?:~\/SoSkills\/)?soskills\.py (install|list|update|uninstall|doctor)\b/g, '$& --agent ' + id);
     }
     if (type === 'prompt' && !['shared','codex'].includes(id)) {
       text = text.replace(/^\$([a-z0-9-]+)/, (_, name) =>

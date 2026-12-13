@@ -4,7 +4,7 @@
 
 1. Create `skills/<id>/SKILL.md` with matching lowercase hyphenated name and a specific description. Keep runtime dependencies within that folder. 为新技能创建独立目录，名称需与元数据一致。
 2. Add `skill.json` with id, version, order and category. Use the existing manifests as examples. Set a unique display order. 新增版本、排列顺序及分类。
-3. Write `docs/en.json` and `docs/zh.json`. Provide name, summary, scope, limits, prompt, output, example, notes, defaults, starter, extra and commands as plain text. The example runs in a user shell with $skill pointing to the installed folder. Keep team preferences in `references/profile.md`. 中英文文档需包含上述字段，示例仅展示给用户。
+3. Write `docs/en.json` and `docs/zh.json`. Provide name, summary, scope, limits, prompt, output, example, notes, defaults, starter, simple, detail, extra and commands as plain text. The example runs in a user shell with $skill pointing to the installed folder. Keep team preferences in `references/profile.md`. 中英文文档需包含上述字段，示例仅展示给用户。
 4. Build and commit both generated README files with the sources. The site discovers the new directory automatically. Do not edit generated files by hand. 重新生成中英文说明，无需修改导航。
 5. Run isolated tests. Keep all project evidence outside the public tree. 验收材料请勿提交。
 

@@ -124,8 +124,13 @@ def main():
     parser.add_argument('--agent', action='append', choices=AGENTS,
                         help='Repeat to manage several locations. Default: shared')
     parser.add_argument('--dry-run', action='store_true', help='Show existing state without writing')
+    parser.add_argument('--all',action='store_true',help='Manage all bundled skills. Update skips absent skills.')
     parser.add_argument('skills', nargs='*')
     args = parser.parse_intermixed_args()
+    if args.all and (args.skills or args.action not in ('install','update','uninstall')):
+        parser.error('Use --all instead of skill IDs with install, update or uninstall.')
+    if args.all:
+        args.skills=available()
     if args.action == 'agents':
         for key,(title,path) in AGENTS.items():
             print(f'{key:10} {title:18} ~/{path}')
@@ -138,6 +143,9 @@ def main():
     for name in names:
         found = []
         for root in locations:
+            if args.all and args.action=='update' and state(root/name)=='absent':
+                print(f'{root/name}  skipped (absent)')
+                continue
             action = 'list' if args.dry_run or args.action == 'doctor' else args.action
             result = manage(action, name, root)
             if result != 'absent':

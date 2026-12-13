@@ -9,26 +9,45 @@ Independent skills for Codex, OpenCode, Claude Code, GitHub Copilot, Gemini CLI,
 | [ASVS Guidance](skills/asvs-guidance/README.md) | Select design requirements and acceptance criteria for a web feature. |
 | [ASVS Compliance](skills/asvs-compliance/README.md) | Track evidence and export an acceptance register. No automatic certification. |
 
-## Install
+## Quick start
 
-Use Git and Python 3.9+ in Linux, WSL or macOS. Run as your normal user. Choose either ID or both.
-
-```sh
-git clone https://github.com/sohophp/SoSkills.git ~/SoSkills
-cd ~/SoSkills
-python3 soskills.py install asvs-guidance asvs-compliance
-python3 soskills.py list
-```
-
-Open a fresh agent session in the same environment. Ask for `$asvs-guidance` or `$asvs-compliance`. No project instructions are needed. Only named skills are managed in `~/.agents/skills/`. If you installed an earlier version manually or with ASVS Toolkit, back up and move that directory outside the skills directory first. The installer will not overwrite local edits or unrelated skills.
+Linux, macOS or WSL with Git and Python 3.9+. Install both skills once. If already cloned, run the part after &&.
 
 ```sh
-git pull --ff-only
-python3 soskills.py update asvs-guidance
-python3 soskills.py uninstall asvs-compliance
+git clone https://github.com/sohophp/SoSkills.git ~/SoSkills && python3 ~/SoSkills/soskills.py install --all
 ```
 
-Updates and removal retain previous copies at the printed backup paths. Uninstall leaves reports intact. To use a single folder manually, copy it into your skills directory and move it out again to uninstall it.
+Open a new Codex session. Send one example at a time. Claude Code uses / instead of $.
+
+```text
+$asvs-guidance
+```
+
+Add your feature request. No level or chapter needed.
+
+```text
+$asvs-guidance Implement admin sign-in.
+```
+
+Generate report.md under ~/asvs-reports/. Without evidence all 253 L2 items remain pending.
+
+```text
+$asvs-compliance
+```
+
+## Update installed skills
+
+```sh
+git -C ~/SoSkills pull --ff-only && python3 ~/SoSkills/soskills.py update --all
+```
+
+## Uninstall both and keep reports
+
+```sh
+python3 ~/SoSkills/soskills.py uninstall --all
+```
+
+For one skill replace --all with asvs-guidance or asvs-compliance.
 
 ## Contribute and publish
 

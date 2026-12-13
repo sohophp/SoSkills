@@ -13,7 +13,7 @@ web (Web app/网站) · login (Sign-in/登录) · session (Session/会话) · ap
 
 ## Standalone defaults / 单独调用
 
-Run independently of any other skill. Resolve paths from this SKILL.md, not the current project. Match the user's language. If called by name alone, use the named feature from this conversation, or default to a generic web app. State that assumption and present up to five recommended L2 starting points. End with one optional choice of scenario. Do not edit files or require a questionnaire on first use.
+Run independently of any other skill. Resolve paths from this SKILL.md, not the current project. Match the user's language. If called by name alone, use the named feature from this conversation, or default to a generic web app. State that assumption and present up to five recommended L2 starting points. End with one optional choice of scenario. For a name-only invocation do not edit files or require a questionnaire. When a feature request accompanies the skill name, infer the scope and apply relevant guidance automatically. No level, chapter or separate security prompt is required. Implement only if development is requested, otherwise provide design guidance.
 
 只输入技能名时，优先使用当前对话已明确的功能。没有上下文则假定通用 Web 应用，直接交付最多 5 条起步建议、适用前提和下一步。不要等待用户填写整套参数。只展示相关条文，不能将精选条目称为完整覆盖。
 

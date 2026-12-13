@@ -1,24 +1,70 @@
 # ASVS Compliance
 
-Organize review evidence by release and export an ASVS matrix, open items and a reproducible snapshot.
+Generate a Markdown acceptance report from existing evidence. Missing evidence stays pending.
 
-[SoSkills](https://soskills.sohophp.app/skills/asvs-compliance/) · v1.2.0
+[SoSkills](https://soskills.sohophp.app/skills/asvs-compliance/) · v1.3.0
+
+## Install once
+
+Use Git and Python 3.9+ in Linux, macOS or WSL. Already cloned? Run only the part after &&.
+
+```bash
+git clone https://github.com/sohophp/SoSkills.git ~/SoSkills && python3 ~/SoSkills/soskills.py install asvs-compliance
+```
+
+Open a new agent session in the same environment.
+
+## Just the name
+
+Send this line in your agent. No extra instructions required.
+
+```text
+$asvs-compliance
+```
+
+Open report.md in a new folder under ~/asvs-reports/. Without evidence all 253 L2 items remain pending. A supplied ledger keeps its scope and release.
+
+## Add a request
+
+Pick one example. No level or chapter required.
+
+```text
+$asvs-compliance Use the attached QA results to report on sign-in.
+```
+
+```text
+$asvs-compliance Use the attached ledger.json to create an English Markdown report.
+```
+
+## Specify scope or output
+
+```text
+$asvs-compliance Review Store 1.4 using the attached evidence for L2 chapter 7. Export the full bundle including CSV and snapshot.
+```
+
+The report includes totals, chapter summaries, priorities and individual records. Request a full export for CSV and snapshots.
+
+## Update
+
+```bash
+git -C ~/SoSkills pull --ff-only && python3 ~/SoSkills/soskills.py update asvs-compliance
+```
+
+A backup is kept outside the skill directory.
+
+## Uninstall
+
+```bash
+python3 ~/SoSkills/soskills.py uninstall asvs-compliance
+```
+
+Keeps reports and prints the backup path. Removing a shared copy affects every client that uses it.
 
 ## Scope
 
 Start with existing reports, approvals and design decisions for a specific release. L1 covers 70 items, L2 covers 253 and L3 covers 345. A chapter selection always stays a partial assessment.
 
 The tool checks record completeness. It cannot authenticate evidence, inspect a live system or certify a release. Keep private reports outside the source tree. No automated pass decisions.
-
-## Recommended defaults
-
-Invoke by name alone for a read-only L2 overview and evidence requests. On explicit creation, all 253 items start pending. Use a separate project for each site and environment.
-
-```text
-$asvs-compliance
-```
-
-Works independently. Provide the site and environment, release, and existing reports or approvals. An unspecified release cannot receive passed or not-applicable decisions.
 
 ## Try a scenario
 
@@ -29,22 +75,29 @@ skill="$HOME/.agents/skills/asvs-compliance"
 python3 "$skill/scripts/asvs.py" preview --profile web --level 2
 ```
 
-## Install
+## Optional CLI examples
 
-Use Python 3.9+ and Git in Linux, macOS or WSL. Run as your normal user. Clone once and skip the first command if you have the repository.
+Run the first command from the project directory for a new report. The second requires an existing ledger. Preview writes nothing. Use next for open items and compare for matching scopes.
 
 ```bash
-git clone https://github.com/sohophp/SoSkills.git ~/SoSkills
-cd ~/SoSkills
-python3 soskills.py install asvs-compliance
-python3 soskills.py list
+skill="$HOME/.agents/skills/asvs-compliance"
+python3 "$skill/scripts/asvs.py" md --lang en
+python3 "$skill/scripts/asvs.py" md ledger.json --lang en
+python3 "$skill/scripts/asvs.py" preview --profile login --profile upload
+python3 "$skill/scripts/asvs.py" next ledger.json
+python3 "$skill/scripts/asvs.py" compare previous.json ledger.json
 ```
 
-Look for “installed”, then open a session in the same environment. For a manual install, copy this entire folder into the location below. Use doctor before adding another copy.
+Detailed example
 
-```text
-~/.agents/skills/asvs-compliance/
+```bash
+skill="$HOME/.agents/skills/asvs-compliance"
+python3 "$skill/scripts/asvs.py" init ledger.json --project Store --revision 1.4 --level 2 --chapters 7
+# Edit ledger.json before exporting reviewed results.
+python3 "$skill/scripts/asvs.py" report ledger.json result-1 --lang en
 ```
+
+Open report.md, matrix.csv, follow-up.md, summary.json and snapshot.json in result-1. Set --lang en or --lang zh for labels. Requirements retain the original English. Failed items come first. Use a fresh directory for each report.
 
 ## Agent compatibility
 
@@ -73,59 +126,6 @@ kilo       Kilo Code        ~/.kilo/skills
 ```
 
 These are local discovery paths. Support depends on client version, trust and script permissions. WSL and Windows have separate homes. A hosted agent may need its own import. If Python cannot run, use the bundled catalog for a text-only answer.
-
-## Use the skill
-
-Use $name in Codex or /name in Claude Code. Elsewhere ask the agent to use the skill by name. Adjust the example to your task.
-
-```text
-$asvs-compliance Use the attached approval and test reports for Store 1.4. Prepare an L2 chapter 7 register. Mark missing evidence pending. Export the matrix and follow-up list.
-```
-
-Run the example in a fresh directory. Edit ledger.json between init and report. Use pending, partial, failed, passed or na. All decisions except pending require reason and evidence. For passed and na, record the actual reviewer and date (YYYY-MM-DD). Keep the original IDs. Omit --chapters for full scope.
-
-```bash
-skill="$HOME/.agents/skills/asvs-compliance"
-python3 "$skill/scripts/asvs.py" init ledger.json --project Store --revision 1.4 --level 2 --chapters 7
-# Edit ledger.json before exporting reviewed results.
-python3 "$skill/scripts/asvs.py" report ledger.json result-1 --lang en
-```
-
-Open report.md, matrix.csv, follow-up.md, summary.json and snapshot.json in result-1. Set --lang en or --lang zh for labels. Requirements retain the original English. Failed items come first. Use a fresh directory for each report.
-
-## More examples
-
-Logging includes data protection. At L1 only data protection contributes items, so prefer L2. Preview the scope without writing files. Use web alone for all chapters or combine narrower profiles. Replace preview with start and supply project and release when ready. The next command returns five open items ordered by failed, partial and pending, without private evidence. start prints a new path under ~/asvs-reports/ unless --out selects a fresh directory. Compare reviews of the same project, level and chapters to see changed fields. A new release never inherits approvals.
-
-```bash
-skill="$HOME/.agents/skills/asvs-compliance"
-python3 "$skill/scripts/asvs.py" preview --profile login --profile upload
-python3 "$skill/scripts/asvs.py" next ledger.json --limit 5
-python3 "$skill/scripts/asvs.py" start --project Store --revision 1.4 --chapters 7 --out review-1
-python3 "$skill/scripts/asvs.py" summary review-1/ledger.json
-python3 "$skill/scripts/asvs.py" start --project Store --revision 1.5 --chapters 7 --out review-2
-python3 "$skill/scripts/asvs.py" compare review-1/ledger.json review-2/ledger.json
-```
-
-## Update
-
-From your checkout, pull the latest version and update this skill only. The installer saves the previous copy outside the discovery directory.
-
-```bash
-cd ~/SoSkills
-git pull --ff-only
-python3 soskills.py update asvs-compliance
-```
-
-## Uninstall
-
-```bash
-cd ~/SoSkills
-python3 soskills.py uninstall asvs-compliance
-python3 soskills.py list
-```
-
-The status becomes “absent”. Uninstall moves the managed copy to the backup path printed in the terminal. Reports and other skills stay in place. For a manual install, move the folder out of ~/.agents/skills yourself.
 
 ## Troubleshooting
 

@@ -48,29 +48,28 @@ def sections(m):
             t('From the installed folder, preview a profile without writing files.','选好 Agent 和场景后，复制命令即可预览，不写文件。'),
             ('bash',f'skill="$HOME/.agents/skills/{key}"\npython3 "$skill/scripts/asvs.py" {command} --profile web --level 2')])]
     return [
+    ('install',t('Install once','首次安装'),[
+        t('Use Git and Python 3.9+ in Linux, macOS or WSL. Already cloned? Run only the part after &&.','在 Linux、macOS 或 WSL 终端运行，需要 Git 和 Python 3.9+。已克隆时只执行 && 后半段。'),
+        ('bash',f'git clone {REPO}.git ~/SoSkills && python3 ~/SoSkills/soskills.py install {key}'),
+        t('Open a new agent session in the same environment.','安装后在同一环境打开新的 Agent 会话。')]),
+    ('defaults',t('Just the name','只输入技能名'),[d['defaults'],('prompt','$'+key),d['starter']]),
+    ('use',t('Add a request','加一句需求'),[
+        t('Pick one example. No level or chapter required.','任选一条发送，不用指定等级或章节。'),
+        ('prompt','$'+key+' '+d['simple']),('prompt','$'+key+' '+d['detail'])]),
+    ('advanced',t('Specify scope or output','指定范围与输出'),[('prompt','$'+key+' '+d['prompt']),d['output']]),
+    ('update',t('Update','更新'),[
+        ('bash',f'git -C ~/SoSkills pull --ff-only && python3 ~/SoSkills/soskills.py update {key}'),
+        t('A backup is kept outside the skill directory.','旧版会备份到技能目录之外。')]),
+    ('uninstall',t('Uninstall','卸载'),[
+        ('bash',f'python3 ~/SoSkills/soskills.py uninstall {key}'),
+        t('Keeps reports and prints the backup path. Removing a shared copy affects every client that uses it.','保留报告并显示备份路径。移除共享副本会影响所有使用它的客户端。')]),
     ('scope',t('Scope','能力范围'),[d['scope'],d['limits']]),
-    ('defaults',t('Recommended defaults','默认推荐'),[d.get('defaults',d['summary']),('prompt',f'${key}'),d.get('starter',d['prompt'])]),
     *scenario,
-    ('install',t('Install','安装'),[
-        t('Use Python 3.9+ and Git in Linux, macOS or WSL. Run as your normal user. Clone once and skip the first command if you have the repository.', '在 Linux、macOS 或 WSL 中用普通用户运行，需 Git 和 Python 3.9+。已克隆项目时跳过第一行。'),
-        ('bash',f'git clone {REPO}.git ~/SoSkills\ncd ~/SoSkills\npython3 soskills.py install {key}\npython3 soskills.py list'),
-        t('Look for “installed”, then open a session in the same environment. For a manual install, copy this entire folder into the location below. Use doctor before adding another copy.', '确认状态为 installed，在同一环境下新建会话。手动安装时将技能目录完整复制到下方路径。增加第二份副本前先运行 doctor。'),
-        ('path',f'~/.agents/skills/{key}/')]),
+    ('more',t('Optional CLI examples','进阶命令行示例'),[d['extra'],('bash',f'skill="$HOME/.agents/skills/{key}"\n'+d['commands']),t('Detailed example','详细示例'),('bash',f'skill="$HOME/.agents/skills/{key}"\n'+d['example']),d['notes']]),
     ('agents',t('Agent compatibility','Agent 兼容性'),[
         t('Shared is the default for Codex and OpenCode. Add --agent ID to every lifecycle command for a dedicated location. Repeat the flag for distinct locations. Targets with identical paths share one copy. Removing a shared copy affects every client that reads it.', 'Codex 和 OpenCode 推荐共享目录。指定客户端时，安装、更新、卸载均带 --agent ID。可以多次指定。相同路径的 Agent 共用一份，移除共享副本会影响所有读取它的客户端。'),
         ('paths','\n'.join(f'{key:10} {name:16} ~/{path}' for key,(name,path) in AGENTS.items())),
         t('These are local discovery paths. Support depends on client version, trust and script permissions. WSL and Windows have separate homes. A hosted agent may need its own import. If Python cannot run, use the bundled catalog for a text-only answer.', '仅针对本地技能目录。发现和执行取决于客户端版本、工作区信任及脚本权限。WSL 与 Windows 的主目录独立，云端代理可能需另行导入。不能运行 Python 时可读取目录内的标准数据，以文本形式回答。')]),
-    ('use',t('Use the skill','使用方式'),[
-        t('Use $name in Codex or /name in Claude Code. Elsewhere ask the agent to use the skill by name. Adjust the example to your task.', 'Codex 使用 $名称，Claude Code 使用 /名称。其他客户端可直接要求按名称调用。按实际任务调整示例。'),
-        ('prompt',f'${key} '+d['prompt']),d['output'],
-        ('bash',f'skill="$HOME/.agents/skills/{key}"\n'+d['example']),d['notes']]),
-    ('more',t('More examples','更多用法'),[d.get('extra',d['summary']),('bash',f'skill="$HOME/.agents/skills/{key}"\n'+d.get('commands',d['example']))]),
-    ('update',t('Update','更新'),[
-        t('From your checkout, pull the latest version and update this skill only. The installer saves the previous copy outside the discovery directory.', '进入源码目录，拉取更新并只升级本技能。旧版本备份保留在技能发现目录之外。'),
-        ('bash',f'cd ~/SoSkills\ngit pull --ff-only\npython3 soskills.py update {key}')]),
-    ('uninstall',t('Uninstall','卸载'),[
-        ('bash',f'cd ~/SoSkills\npython3 soskills.py uninstall {key}\npython3 soskills.py list'),
-        t('The status becomes “absent”. Uninstall moves the managed copy to the backup path printed in the terminal. Reports and other skills stay in place. For a manual install, move the folder out of ~/.agents/skills yourself.', '状态变为 absent。卸载会将受管副本移至终端显示的备份路径，保留报告和其他技能。手动安装时请自行将该目录移出 ~/.agents/skills。')]),
     ('help',t('Troubleshooting','常见问题'),[
         ('bash','cd ~/SoSkills\npython3 soskills.py agents\npython3 soskills.py doctor '+key+'\npython3 soskills.py install '+key+' --dry-run'),
         t('“external” or “modified” protects a manual install or local edits. Back up the entire directory outside ~/.agents/skills before reinstalling. If discovery fails, verify the active user and WSL distribution. For team defaults edit the source profile, then update.', 'external 或 modified 表示已有手动安装或本地修改。请将整个目录备份到 ~/.agents/skills 之外再安装。若未识别，确认当前用户与 WSL 发行版。定制团队约定时请修改源码里的配置后再更新。'),
@@ -115,8 +114,10 @@ for lang in ('en','zh'):
         <h3>{h(d['name'])}</h3><p>{h(d['summary'])}</p><b>{t('Read guide','查看文档')} <span>→</span></b></a>"""
     title=t('Skills for coding agents','编程助手技能库')
     intro=t(f'Choose from {len(AGENTS)-1} coding agents for tailored commands. Start with design guidance or organize existing evidence.',f'支持 {len(AGENTS)-1} 款开发助手的安装路径。开发前选设计建议，发布前整理验收证据。')
-    setup=t('Pick a skill from the library above. Replace the example ID to install another skill. The installer works offline after cloning.','在上方选择技能。替换示例中的名称即可安装其他技能。克隆后可离线安装。')
-    example=block(('bash',f"git clone {REPO}.git ~/SoSkills\ncd ~/SoSkills\npython3 soskills.py install {catalog[0]['id']}"))
+    setup=t('Install both skills. For just one, open its guide above. Already cloned? Run only the part after &&.','一条命令安装两项技能。只安装一项可打开上方指南。已克隆时只执行 && 后半段。')
+    example=block(('bash',f'git clone {REPO}.git ~/SoSkills && python3 ~/SoSkills/soskills.py install --all'))
+    for label,kind,cmd in [(t('Implement a feature','开发功能'),'prompt',t('$asvs-guidance Implement admin sign-in.','$asvs-guidance 实现后台管理员登录功能。')),(t('Generate report.md','生成 report.md'),'prompt','$asvs-compliance'),(t('Update installed skills','更新已安装的技能'),'bash','git -C ~/SoSkills pull --ff-only && python3 ~/SoSkills/soskills.py update --all'),(t('Uninstall both and keep reports','卸载两项技能，保留报告'),'bash','python3 ~/SoSkills/soskills.py uninstall --all')]:
+        example+='<p>'+label+'</p>'+block((kind,cmd))
     page('',title,intro,f"""<main><div class="hero"><div><div class="tag">SOHOPHP / {t('DEVELOPER TOOLS','开发工具')}</div>
     <h1>{t('Skills for<br>coding agents','为编程助手<br>打造的技能库')}<span>.</span></h1><p>{intro}</p>
     <a class="primary" href="#library">{t('Browse skills','浏览技能')}　↓</a></div>
