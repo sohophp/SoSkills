@@ -8,10 +8,11 @@ Independent skills for Codex, OpenCode, Claude Code, GitHub Copilot, Gemini CLI,
 | --- | --- |
 | [ASVS Guidance](skills/asvs-guidance/README.md) | Select design requirements and acceptance criteria for a web feature. |
 | [ASVS Compliance](skills/asvs-compliance/README.md) | Track evidence and export an acceptance register. No automatic certification. |
+| [Visual Polish](skills/visual-polish/README.md) | Review and refine existing web, desktop, mobile and HTML email interfaces. |
 
 ## Quick start
 
-Linux, macOS or WSL with Git and Python 3.9+. Install both skills once. If already cloned, run the part after &&.
+Linux, macOS or WSL with Git and Python 3.9+. Install all skills once. If already cloned, run the part after &&.
 
 ```sh
 git clone https://github.com/sohophp/SoSkills.git ~/SoSkills && python3 ~/SoSkills/soskills.py install --all
@@ -35,19 +36,23 @@ Generate report.md under ~/asvs-reports/. Without evidence all 253 L2 items rema
 $asvs-compliance
 ```
 
+```text
+$visual-polish Review the attached screen without editing files.
+```
+
 ## Update installed skills
 
 ```sh
 git -C ~/SoSkills pull --ff-only && python3 ~/SoSkills/soskills.py update --all
 ```
 
-## Uninstall both and keep reports
+## Uninstall all skills and keep reports
 
 ```sh
 python3 ~/SoSkills/soskills.py uninstall --all
 ```
 
-For one skill replace --all with asvs-guidance or asvs-compliance.
+For one skill replace --all with asvs-guidance, asvs-compliance or visual-polish.
 
 ## Contribute and publish
 

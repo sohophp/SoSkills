@@ -1,0 +1,4 @@
+interface:
+  display_name: "Visual Polish"
+  short_description: "Review and refine existing UI and HTML email visuals"
+  default_prompt: "Use $visual-polish to review this screen and prioritize fixes."

@@ -54,7 +54,7 @@ def sections(m):
         t('Open a new agent session in the same environment.','安装后在同一环境打开新的 Agent 会话。')]),
     ('defaults',t('Just the name','只输入技能名'),[d['defaults'],('prompt','$'+key),d['starter']]),
     ('use',t('Add a request','加一句需求'),[
-        t('Pick one example. No level or chapter required.','任选一条发送，不用指定等级或章节。'),
+        t('Pick an example and attach the target.','任选一条并提供要审查的界面。') if not d.get('profiles') else t('Pick one example. No level or chapter required.','任选一条发送，不用指定等级或章节。'),
         ('prompt','$'+key+' '+d['simple']),('prompt','$'+key+' '+d['detail'])]),
     ('advanced',t('Specify scope or output','指定范围与输出'),[('prompt','$'+key+' '+d['prompt']),d['output']]),
     ('update',t('Update','更新'),[
@@ -69,7 +69,7 @@ def sections(m):
     ('agents',t('Agent compatibility','Agent 兼容性'),[
         t('Shared is the default for Codex and OpenCode. Add --agent ID to every lifecycle command for a dedicated location. Repeat the flag for distinct locations. Targets with identical paths share one copy. Removing a shared copy affects every client that reads it.', 'Codex 和 OpenCode 推荐共享目录。指定客户端时，安装、更新、卸载均带 --agent ID。可以多次指定。相同路径的 Agent 共用一份，移除共享副本会影响所有读取它的客户端。'),
         ('paths','\n'.join(f'{key:10} {name:16} ~/{path}' for key,(name,path) in AGENTS.items())),
-        t('These are local discovery paths. Support depends on client version, trust and script permissions. WSL and Windows have separate homes. A hosted agent may need its own import. If Python cannot run, use the bundled catalog for a text-only answer.', '仅针对本地技能目录。发现和执行取决于客户端版本、工作区信任及脚本权限。WSL 与 Windows 的主目录独立，云端代理可能需另行导入。不能运行 Python 时可读取目录内的标准数据，以文本形式回答。')]),
+        t('Discovery depends on client version, trust and script permissions. WSL and Windows have separate homes. Without Python, review the interface using the included references.', '技能发现取决于客户端版本、工作区信任及脚本权限。WSL 与 Windows 的主目录独立。无法运行 Python 时仍可按内置参考审查界面。') if key=='visual-polish' else t('These are local discovery paths. Support depends on client version, trust and script permissions. WSL and Windows have separate homes. A hosted agent may need its own import. If Python cannot run, use the bundled catalog for a text-only answer.', '仅针对本地技能目录。发现和执行取决于客户端版本、工作区信任及脚本权限。WSL 与 Windows 的主目录独立，云端代理可能需另行导入。不能运行 Python 时可读取目录内的标准数据，以文本形式回答。')]),
     ('help',t('Troubleshooting','常见问题'),[
         ('bash','cd ~/SoSkills\npython3 soskills.py agents\npython3 soskills.py doctor '+key+'\npython3 soskills.py install '+key+' --dry-run'),
         t('“external” or “modified” protects a manual install or local edits. Back up the entire directory outside ~/.agents/skills before reinstalling. If discovery fails, verify the active user and WSL distribution. For team defaults edit the source profile, then update.', 'external 或 modified 表示已有手动安装或本地修改。请将整个目录备份到 ~/.agents/skills 之外再安装。若未识别，确认当前用户与 WSL 发行版。定制团队约定时请修改源码里的配置后再更新。'),
@@ -113,10 +113,10 @@ for lang in ('en','zh'):
         cards+=f"""<a class="card" href="{dest}"><div class="meta"><span>/{i:02d}</span> {h(m['category'])} <em>v{h(m['version'])}</em></div>
         <h3>{h(d['name'])}</h3><p>{h(d['summary'])}</p><b>{t('Read guide','查看文档')} <span>→</span></b></a>"""
     title=t('Skills for coding agents','编程助手技能库')
-    intro=t(f'Choose from {len(AGENTS)-1} coding agents for tailored commands. Start with design guidance or organize existing evidence.',f'支持 {len(AGENTS)-1} 款开发助手的安装路径。开发前选设计建议，发布前整理验收证据。')
-    setup=t('Install both skills. For just one, open its guide above. Already cloned? Run only the part after &&.','一条命令安装两项技能。只安装一项可打开上方指南。已克隆时只执行 && 后半段。')
+    intro=t(f'Choose from {len(AGENTS)-1} coding agents for tailored commands. Review interface visuals, plan security controls or organize evidence.',f'支持 {len(AGENTS)-1} 款开发助手的安装路径。优化界面视觉、选择安全要求或整理验收证据。')
+    setup=t('Install all skills. For just one, open its guide above. Already cloned? Run only the part after &&.','一条命令安装全部技能。只安装一项可打开上方指南。已克隆时只执行 && 后半段。')
     example=block(('bash',f'git clone {REPO}.git ~/SoSkills && python3 ~/SoSkills/soskills.py install --all'))
-    for label,kind,cmd in [(t('Implement a feature','开发功能'),'prompt',t('$asvs-guidance Implement admin sign-in.','$asvs-guidance 实现后台管理员登录功能。')),(t('Generate report.md','生成 report.md'),'prompt','$asvs-compliance'),(t('Update installed skills','更新已安装的技能'),'bash','git -C ~/SoSkills pull --ff-only && python3 ~/SoSkills/soskills.py update --all'),(t('Uninstall both and keep reports','卸载两项技能，保留报告'),'bash','python3 ~/SoSkills/soskills.py uninstall --all')]:
+    for label,kind,cmd in [(t('Implement a feature','开发功能'),'prompt',t('$asvs-guidance Implement admin sign-in.','$asvs-guidance 实现后台管理员登录功能。')),(t('Generate report.md','生成 report.md'),'prompt','$asvs-compliance'),(t('Review a screen','审查界面'),'prompt',t('$visual-polish Review the attached screen.','$visual-polish 审查所附界面。')),(t('Update installed skills','更新已安装的技能'),'bash','git -C ~/SoSkills pull --ff-only && python3 ~/SoSkills/soskills.py update --all'),(t('Uninstall all skills and keep reports','卸载全部技能，保留报告'),'bash','python3 ~/SoSkills/soskills.py uninstall --all')]:
         example+='<p>'+label+'</p>'+block((kind,cmd))
     page('',title,intro,f"""<main><div class="hero"><div><div class="tag">SOHOPHP / {t('DEVELOPER TOOLS','开发工具')}</div>
     <h1>{t('Skills for<br>coding agents','为编程助手<br>打造的技能库')}<span>.</span></h1><p>{intro}</p>

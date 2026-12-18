@@ -1,0 +1,16 @@
+{
+  "name": "Visual Polish",
+  "summary": "Review and refine existing websites, desktop software, mobile apps and HTML email while preserving brand and behavior.",
+  "scope": "Start with a screenshot, mockup or source. Identify the main task, then check hierarchy, density, typography, color, icons and interaction states in context.",
+  "limits": "A screenshot cannot establish focus order or hit areas. Browser previews cannot verify inbox rendering. Report untested environments separately.",
+  "prompt": "Fix the mobile checkout in the supplied source. Preserve wording and prices. Check large text and keyboard overlap, then document reusable spacing rules.",
+  "output": "Expect prioritized findings, scoped edits where requested, before and after evidence, and remaining checks.",
+  "example": "python3 \"$skill/scripts/contrast.py\" '#777777' '#FFFFFF' --after '#666666' '#FFFFFF'",
+  "notes": "The example moves from about 4.48 to 5.74 on white. Comparisons use unrounded values. This only tests the given pair.",
+  "defaults": "Attach the screen or point to a component.",
+  "starter": "Get a read-only review. If the target is unclear, identify one screen and its main task.",
+  "simple": "Review this desktop dialog for keyboard users. Leave files unchanged.",
+  "detail": "Improve the HTML email template for blocked images and dark mode. Keep all links and disclose which clients you tested.",
+  "extra": "Compare two opaque sRGB colors offline. Use quoted six-digit hex. Choose 3, 4.5 (default) or 7 according to the applicable criterion.",
+  "commands": "python3 \"$skill/scripts/contrast.py\" '#000000' '#FFFFFF' --minimum 7"
+}

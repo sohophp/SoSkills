@@ -8,10 +8,11 @@
 | --- | --- |
 | [ASVS 开发指导](skills/asvs-guidance/README.zh-CN.md) | 按功能选择设计要求和验收条件。 |
 | [ASVS 证据验收](skills/asvs-compliance/README.zh-CN.md) | 汇总已有证据，导出矩阵和补证清单，不能自动认证。 |
+| [视觉规范优化](skills/visual-polish/README.zh-CN.md) | 审查和优化现有网页、桌面软件、手机应用与 HTML 邮件。 |
 
 ## 快速开始
 
-使用 Git 和 Python 3.9+，在 Linux、macOS 或 WSL 终端安装两项技能。已克隆时只运行 && 后半段。
+使用 Git 和 Python 3.9+，在 Linux、macOS 或 WSL 终端安装全部技能。已克隆时只运行 && 后半段。
 
 ```sh
 git clone https://github.com/sohophp/SoSkills.git ~/SoSkills && python3 ~/SoSkills/soskills.py install --all
@@ -35,21 +36,25 @@ $asvs-guidance 实现后台管理员登录功能。
 $asvs-compliance
 ```
 
+```text
+$visual-polish 审查所附界面，不改文件。
+```
+
 ## 更新已安装的技能
 
 ```sh
 git -C ~/SoSkills pull --ff-only && python3 ~/SoSkills/soskills.py update --all
 ```
 
-## 卸载两项技能，保留报告
+## 卸载全部技能，保留报告
 
 ```sh
 python3 ~/SoSkills/soskills.py uninstall --all
 ```
 
-单独操作时将 --all 替换为 asvs-guidance 或 asvs-compliance。
+单独操作时将 --all 替换为 asvs-guidance、asvs-compliance 或 visual-polish。
 
-参考[维护指南](CONTRIBUTING.md)新增技能、构建文档和部署站点。ASVS 数据来源和 CC BY-SA 4.0 授权见每项技能的 scripts/NOTICE.md。
+参考[维护指南](CONTRIBUTING.md)新增技能、构建文档和部署站点。ASVS 数据来源和 CC BY-SA 4.0 授权见各 ASVS 技能的 scripts/NOTICE.md。
 
 ### 按 Agent 安装
 
