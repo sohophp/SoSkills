@@ -1,4 +1,4 @@
 interface:
   display_name: "Visual Polish"
-  short_description: "Review and refine existing UI and HTML email visuals"
+  short_description: "Review, refine and verify UI and email changes"
   default_prompt: "Use $visual-polish to review this screen and prioritize fixes."

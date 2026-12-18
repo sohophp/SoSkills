@@ -1,8 +1,8 @@
 # Visual Polish
 
-Review and refine existing websites, desktop software, mobile apps and HTML email while preserving brand and behavior.
+Review and improve web, desktop, mobile and HTML email journeys. Verify a release or compare versions.
 
-[SoSkills](https://soskills.sohophp.app/skills/visual-polish/) · v1.0.0
+[SoSkills](https://soskills.sohophp.app/skills/visual-polish/) · v2.0.0
 
 ## Install once
 
@@ -33,16 +33,16 @@ $visual-polish Review this desktop dialog for keyboard users. Leave files unchan
 ```
 
 ```text
-$visual-polish Improve the HTML email template for blocked images and dark mode. Keep all links and disclose which clients you tested.
+$visual-polish optimize Edit the email template, preserve links and verify images off and dark mode. Name tested clients.
 ```
 
 ## Specify scope or output
 
 ```text
-$visual-polish Fix the mobile checkout in the supplied source. Preserve wording and prices. Check large text and keyboard overlap, then document reusable spacing rules.
+$visual-polish regression Compare both settings dialogs at matching scale with identical data. Replay keyboard actions and report fixes, persistent issues, regressions and missing evidence offline.
 ```
 
-Expect prioritized findings, scoped edits where requested, before and after evidence, and remaining checks.
+Lead with task impact and a scoped pass, conditional, fail or insufficient verdict. Produce report.json and report.html with annotated screenshots.
 
 ## Update
 
@@ -62,7 +62,7 @@ Keeps reports and prints the backup path. Removing a shared copy affects every c
 
 ## Scope
 
-Start with a screenshot, mockup or source. Identify the main task, then check hierarchy, density, typography, color, icons and interaction states in context.
+Use natural language or a mode. Choose review for read-only critique, design for reusable rules, optimize for authorized edits and retesting, acceptance for one build or regression for matched versions.
 
 A screenshot cannot establish focus order or hit areas. Browser previews cannot verify inbox rendering. Report untested environments separately.
 
@@ -82,7 +82,7 @@ skill="$HOME/.agents/skills/visual-polish"
 python3 "$skill/scripts/contrast.py" '#777777' '#FFFFFF' --after '#666666' '#FFFFFF'
 ```
 
-The example moves from about 4.48 to 5.74 on white. Comparisons use unrounded values. This only tests the given pair.
+The example moves from about 4.48 to 5.74 on white. Comparisons use unrounded values. This only tests the given pair. For offline verification prepare redacted measurements per references/evidence.md. Use a fresh directory. Images are embedded in the report. python3 "$skill/scripts/audit.py" input.json output-dir
 
 ## Agent compatibility
 

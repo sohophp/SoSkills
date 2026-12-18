@@ -1,16 +1,16 @@
 {
   "name": "Visual Polish",
-  "summary": "Review and refine existing websites, desktop software, mobile apps and HTML email while preserving brand and behavior.",
-  "scope": "Start with a screenshot, mockup or source. Identify the main task, then check hierarchy, density, typography, color, icons and interaction states in context.",
+  "summary": "Review and improve web, desktop, mobile and HTML email journeys. Verify a release or compare versions.",
+  "scope": "Use natural language or a mode. Choose review for read-only critique, design for reusable rules, optimize for authorized edits and retesting, acceptance for one build or regression for matched versions.",
   "limits": "A screenshot cannot establish focus order or hit areas. Browser previews cannot verify inbox rendering. Report untested environments separately.",
-  "prompt": "Fix the mobile checkout in the supplied source. Preserve wording and prices. Check large text and keyboard overlap, then document reusable spacing rules.",
-  "output": "Expect prioritized findings, scoped edits where requested, before and after evidence, and remaining checks.",
+  "prompt": "regression Compare both settings dialogs at matching scale with identical data. Replay keyboard actions and report fixes, persistent issues, regressions and missing evidence offline.",
+  "output": "Lead with task impact and a scoped pass, conditional, fail or insufficient verdict. Produce report.json and report.html with annotated screenshots.",
   "example": "python3 \"$skill/scripts/contrast.py\" '#777777' '#FFFFFF' --after '#666666' '#FFFFFF'",
-  "notes": "The example moves from about 4.48 to 5.74 on white. Comparisons use unrounded values. This only tests the given pair.",
+  "notes": "The example moves from about 4.48 to 5.74 on white. Comparisons use unrounded values. This only tests the given pair. For offline verification prepare redacted measurements per references/evidence.md. Use a fresh directory. Images are embedded in the report. python3 \"$skill/scripts/audit.py\" input.json output-dir",
   "defaults": "Attach the screen or point to a component.",
   "starter": "Get a read-only review. If the target is unclear, identify one screen and its main task.",
   "simple": "Review this desktop dialog for keyboard users. Leave files unchanged.",
-  "detail": "Improve the HTML email template for blocked images and dark mode. Keep all links and disclose which clients you tested.",
+  "detail": "optimize Edit the email template, preserve links and verify images off and dark mode. Name tested clients.",
   "extra": "Compare two opaque sRGB colors offline. Use quoted six-digit hex. Choose 3, 4.5 (default) or 7 according to the applicable criterion.",
   "commands": "python3 \"$skill/scripts/contrast.py\" '#000000' '#FFFFFF' --minimum 7"
 }
